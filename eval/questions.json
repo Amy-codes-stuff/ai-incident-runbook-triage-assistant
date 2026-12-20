@@ -1,75 +1,332 @@
 {
-  "_comment": "STARTER TEMPLATE ONLY. data/raw/ had no AWS docs when Phase 3 ran. Replace every TODO_*.pdf and page number with exact sources/pages from your ingested data/raw/ docs, and expand to 40-50 items (~10 error_log snippets, ~8 unanswerable questions).",
+  "_comment": "45-item gold evaluation set grounded directly in exact pages from data/raw/ (25 AWS questions, 10 error-log snippets, 10 unanswerable items). Note: data/raw/ec2-status-checks.pdf currently contains the EC2 Overview page rather than status-check troubleshooting.",
   "questions": [
     {
       "id": "q01",
       "category": "question",
       "query": "Why does my SSH connection to an EC2 Linux instance time out?",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_ec2-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 2},
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 3},
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 4}
+      ]
     },
     {
       "id": "q02",
       "category": "question",
-      "query": "How do I troubleshoot an EC2 instance that fails the instance status check?",
+      "query": "How do I fix a private key warning saying permissions are too open when connecting via SSH?",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_ec2-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 8}
+      ]
     },
     {
       "id": "q03",
       "category": "question",
-      "query": "What causes an S3 AccessDenied error even when the bucket policy allows GetObject?",
+      "query": "How do I convert a .pem key file to .ppk format to connect with PuTTY?",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_s3-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 6}
+      ]
     },
     {
       "id": "q04",
       "category": "question",
-      "query": "Why is my Application Load Balancer returning HTTP 502 Bad Gateway errors?",
+      "query": "Why am I unable to ping my EC2 instance with ICMP traffic?",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_alb-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 10}
+      ]
     },
     {
       "id": "q05",
       "category": "question",
-      "query": "How do I fix IAM role permissions when an EC2 instance cannot pull from ECR?",
+      "query": "How do I fix EC2 Instance Connect failing on Ubuntu because the package is outdated?",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_iam-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 11}
+      ]
     },
     {
       "id": "q06",
       "category": "question",
-      "query": "What should I check when a VPC subnet cannot reach the internet through a NAT gateway?",
+      "query": "What causes an Application Load Balancer to return HTTP 413 Payload Too Large or HTTP 414 URI Too Long?",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_vpc-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 8}
+      ]
+    },
+    {
+      "id": "q07",
+      "category": "question",
+      "query": "What does HTTP 561 Unauthorized or HTTP 562 JWKS Request Failed mean on an ALB?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 11}
+      ]
+    },
+    {
+      "id": "q08",
+      "category": "question",
+      "query": "Why is my Application Load Balancer target failing health checks?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 4},
+        {"source": "alb-http-errors.pdf", "page": 12},
+        {"source": "alb-http-errors.pdf", "page": 13}
+      ]
+    },
+    {
+      "id": "q09",
+      "category": "question",
+      "query": "What is the difference between an explicit denial and an implicit denial in IAM?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "iam-access-denied.pdf", "page": 2}
+      ]
+    },
+    {
+      "id": "q10",
+      "category": "question",
+      "query": "How do I resolve IAM access denied caused by a missing Allow in a service control policy (SCP)?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "iam-access-denied.pdf", "page": 5}
+      ]
+    },
+    {
+      "id": "q11",
+      "category": "question",
+      "query": "How do I fix an IAM implicit denial caused by a VPC endpoint policy?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "iam-access-denied.pdf", "page": 6}
+      ]
+    },
+    {
+      "id": "q12",
+      "category": "question",
+      "query": "How does IgnorePublicAcls in S3 Block Public Access cause a 403 Forbidden error?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "s3-access-denied.pdf", "page": 7},
+        {"source": "s3-access-denied.pdf", "page": 9}
+      ]
+    },
+    {
+      "id": "q13",
+      "category": "question",
+      "query": "What parameter must I pass in the AWS CLI when accessing a Requester Pays S3 bucket?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "s3-access-denied.pdf", "page": 10}
+      ]
+    },
+    {
+      "id": "q14",
+      "category": "question",
+      "query": "Why would S3 server-side encryption (SSE) or Object Lock cause an Access Denied error?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "s3-access-denied.pdf", "page": 14},
+        {"source": "s3-access-denied.pdf", "page": 15}
+      ]
+    },
+    {
+      "id": "q15",
+      "category": "question",
+      "query": "Why do I get no response when trying to ping a NAT gateway's Elastic IP address?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "vpc-nat-troubleshooting.pdf", "page": 5}
+      ]
+    },
+    {
+      "id": "q16",
+      "category": "question",
+      "query": "Why can't I establish additional simultaneous connections through a single NAT gateway?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "vpc-nat-troubleshooting.pdf", "page": 8}
+      ]
+    },
+    {
+      "id": "q17",
+      "category": "question",
+      "query": "How do I use nslookup on Windows to verify the IP address resolved by my ALB DNS name?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 5}
+      ]
+    },
+    {
+      "id": "q18",
+      "category": "question",
+      "query": "How do Application Load Balancers handle multi-line HTTP headers?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 12}
+      ]
+    },
+    {
+      "id": "q19",
+      "category": "question",
+      "query": "Why should I check my Object Ownership setting when troubleshooting S3 ACL permissions?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "s3-access-denied.pdf", "page": 12},
+        {"source": "s3-access-denied.pdf", "page": 13}
+      ]
+    },
+    {
+      "id": "q20",
+      "category": "question",
+      "query": "What permissions do I need to view and edit an S3 bucket policy in the console?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "s3-access-denied.pdf", "page": 11}
+      ]
+    },
+    {
+      "id": "q21",
+      "category": "question",
+      "query": "Can AWS Organizations policies block access to Amazon S3 resources?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "s3-access-denied.pdf", "page": 16}
+      ]
+    },
+    {
+      "id": "q22",
+      "category": "question",
+      "query": "What are IAM session policies and how can they cause an implicit denial?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "iam-access-denied.pdf", "page": 4},
+        {"source": "iam-access-denied.pdf", "page": 7}
+      ]
+    },
+    {
+      "id": "q23",
+      "category": "question",
+      "query": "Why does an ALB fail to communicate with an IdP during user authentication?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 9}
+      ]
+    },
+    {
+      "id": "q24",
+      "category": "question",
+      "query": "How do I attach an original instance's root volume to check its device name like /dev/xvdf?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 12},
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 13}
+      ]
+    },
+    {
+      "id": "q25",
+      "category": "question",
+      "query": "What should I check if my private instance can reach the internet but traceroute behaves unexpectedly through a NAT gateway?",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "vpc-nat-troubleshooting.pdf", "page": 7}
+      ]
     },
     {
       "id": "log01",
       "category": "error_log",
-      "query": "ERROR botocore.exceptions.ClientError: An error occurred (AccessDenied) when calling the GetObject operation: Access Denied",
+      "query": "ssh: connect to host 203.0.113.10 port 22: Connection timed out",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_s3-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 2},
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 3}
+      ]
     },
     {
       "id": "log02",
       "category": "error_log",
-      "query": "ssh: connect to host 203.0.113.10 port 22: Connection timed out",
+      "query": "Private key must begin with \"-----BEGIN RSA PRIVATE KEY-----\" when connecting with OpenSSH",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_ec2-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "ec2-ssh-troubleshooting.pdf", "page": 9}
+      ]
     },
     {
       "id": "log03",
       "category": "error_log",
-      "query": "ELB health check failed with status code 503 Service Unavailable on target i-0abc123def456",
+      "query": "HTTPCode_ELB_502_Count and HTTPCode_ELB_504_Count elevated on Application Load Balancer",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_alb-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 6},
+        {"source": "alb-http-errors.pdf", "page": 14}
+      ]
     },
     {
       "id": "log04",
       "category": "error_log",
-      "query": "botocore.exceptions.NoCredentialsError: Unable to locate credentials",
+      "query": "User: arn:aws:iam::123456789012:role/HR is not authorized to perform: codedeploy:ListDeployments",
       "answerable": true,
-      "expected_refs": [{"source": "TODO_iam-troubleshooting.pdf", "page": 1}]
+      "expected_refs": [
+        {"source": "iam-access-denied.pdf", "page": 9}
+      ]
+    },
+    {
+      "id": "log05",
+      "category": "error_log",
+      "query": "Access denied due to explicit Deny in resource-based policy for secretsmanager:GetSecretValue",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "iam-access-denied.pdf", "page": 8}
+      ]
+    },
+    {
+      "id": "log06",
+      "category": "error_log",
+      "query": "Error allocating Elastic IP address for public NAT gateway: quota exceeded",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "vpc-nat-troubleshooting.pdf", "page": 4}
+      ]
+    },
+    {
+      "id": "log07",
+      "category": "error_log",
+      "query": "HTTP 413 Payload too large: request header exceeded 16 K on Application Load Balancer",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "alb-http-errors.pdf", "page": 8}
+      ]
+    },
+    {
+      "id": "log08",
+      "category": "error_log",
+      "query": "Access denied due to a permissions boundary explicit deny on Amazon S3 request",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "s3-access-denied.pdf", "page": 6}
+      ]
+    },
+    {
+      "id": "log09",
+      "category": "error_log",
+      "query": "ERROR: NAT gateway creation failed in Amazon VPC console",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "vpc-nat-troubleshooting.pdf", "page": 2},
+        {"source": "vpc-nat-troubleshooting.pdf", "page": 3}
+      ]
+    },
+    {
+      "id": "log10",
+      "category": "error_log",
+      "query": "Access denied due to a service control policy implicit denial on codecommit:ListRepositories",
+      "answerable": true,
+      "expected_refs": [
+        {"source": "iam-access-denied.pdf", "page": 5}
+      ]
     },
     {
       "id": "u01",
@@ -95,14 +352,49 @@
     {
       "id": "u04",
       "category": "unanswerable",
-      "query": "What is the exact price of an AWS t3.small instance in ap-south-1 next year?",
+      "query": "How do I fix a React hydration mismatch error in Next.js App Router?",
       "answerable": false,
       "expected_refs": []
     },
     {
       "id": "u05",
       "category": "unanswerable",
-      "query": "How do I fix a React hydration mismatch error in Next.js App Router?",
+      "query": "What is the best training split for building strength in powerlifting?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u06",
+      "category": "unanswerable",
+      "query": "How do I write a SQL window function to calculate rolling 7-day averages in PostgreSQL?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u07",
+      "category": "unanswerable",
+      "query": "Who won the FIFA World Cup final in 2022 and what was the score?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u08",
+      "category": "unanswerable",
+      "query": "How do I calibrate the extruder PID settings on a 3D printer running Marlin firmware?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u09",
+      "category": "unanswerable",
+      "query": "How do I train a custom YOLOv8 object detection model on a local GPU?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u10",
+      "category": "unanswerable",
+      "query": "What are the best sightseeing spots to visit in Kyoto during cherry blossom season?",
       "answerable": false,
       "expected_refs": []
     }

@@ -1,0 +1,2223 @@
+{
+  "metrics": {
+    "label": "hybrid_rerank_fixed_400",
+    "mode": "hybrid_rerank",
+    "timestamp_utc": "2026-12-20T17:28:44Z",
+    "total_items": 45,
+    "answerable_items": 35,
+    "unanswerable_items": 10,
+    "hit_at_3": 1.0,
+    "mrr": 0.9333333333333335,
+    "abstention_accuracy": 0.9555555555555556,
+    "unanswerable_recall": 0.8,
+    "false_abstention_rate": 0.0,
+    "threshold": 0.65,
+    "top_k": 5,
+    "notes": "RRF + MiniLM rerank"
+  },
+  "items": [
+    {
+      "id": "q01",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 2
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 3
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 4
+        }
+      ],
+      "max_cosine_similarity": 0.7981,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7841,
+          "rrf_score": 0.0318,
+          "rerank_score": 4.7817
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 11,
+          "cosine_similarity": 0.7981,
+          "rrf_score": 0.0313,
+          "rerank_score": 4.4734
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 10,
+          "cosine_similarity": 0.6998,
+          "rrf_score": 0.0292,
+          "rerank_score": 4.3537
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.7954,
+          "rrf_score": 0.0325,
+          "rerank_score": 4.231
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7752,
+          "rrf_score": 0.031,
+          "rerank_score": 4.2265
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8
+        }
+      ],
+      "max_cosine_similarity": 0.7873,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.7873,
+          "rrf_score": 0.0325,
+          "rerank_score": 6.2031
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.7487,
+          "rrf_score": 0.0325,
+          "rerank_score": 4.7038
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7156,
+          "rrf_score": 0.0301,
+          "rerank_score": 3.0204
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7383,
+          "rrf_score": 0.0281,
+          "rerank_score": 2.3297
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.7024,
+          "rrf_score": 0.0297,
+          "rerank_score": 2.0494
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 6
+        }
+      ],
+      "max_cosine_similarity": 0.8029,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.8029,
+          "rrf_score": 0.0325,
+          "rerank_score": 6.5803
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7805,
+          "rrf_score": 0.0325,
+          "rerank_score": 5.7187
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7746,
+          "rrf_score": 0.0317,
+          "rerank_score": 2.4739
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.7667,
+          "rrf_score": 0.031,
+          "rerank_score": -1.6164
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.6588,
+          "rrf_score": 0.0279,
+          "rerank_score": -3.4913
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 10
+        }
+      ],
+      "max_cosine_similarity": 0.834,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 10,
+          "cosine_similarity": 0.834,
+          "rrf_score": 0.0328,
+          "rerank_score": 7.9184
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.8042,
+          "rrf_score": 0.032,
+          "rerank_score": 3.7725
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7637,
+          "rrf_score": 0.031,
+          "rerank_score": 1.3044
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.6699,
+          "rrf_score": 0.0298,
+          "rerank_score": 0.967
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7302,
+          "rrf_score": 0.0295,
+          "rerank_score": -0.2606
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 11
+        }
+      ],
+      "max_cosine_similarity": 0.8372,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 11,
+          "cosine_similarity": 0.8372,
+          "rrf_score": 0.0328,
+          "rerank_score": 7.124
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 7,
+          "cosine_similarity": 0.6651,
+          "rrf_score": 0.0272,
+          "rerank_score": 4.0147
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7133,
+          "rrf_score": 0.0318,
+          "rerank_score": 3.3968
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 10,
+          "cosine_similarity": 0.663,
+          "rrf_score": 0.0296,
+          "rerank_score": 3.258
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.6902,
+          "rrf_score": 0.0156,
+          "rerank_score": 3.246
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 8
+        }
+      ],
+      "max_cosine_similarity": 0.8875,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 8,
+          "cosine_similarity": 0.8875,
+          "rrf_score": 0.0328,
+          "rerank_score": 8.4645
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7356,
+          "rrf_score": 0.0323,
+          "rerank_score": 5.1408
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 10,
+          "cosine_similarity": 0.733,
+          "rrf_score": 0.0317,
+          "rerank_score": 2.9067
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7137,
+          "rrf_score": 0.0294,
+          "rerank_score": 1.2274
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7294,
+          "rrf_score": 0.0305,
+          "rerank_score": 0.4468
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 11
+        }
+      ],
+      "max_cosine_similarity": 0.8054,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 11,
+          "cosine_similarity": 0.8054,
+          "rrf_score": 0.0325,
+          "rerank_score": 6.6557
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7371,
+          "rrf_score": 0.0325,
+          "rerank_score": 4.3173
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7142,
+          "rrf_score": 0.0315,
+          "rerank_score": -0.2805
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 10,
+          "cosine_similarity": 0.6695,
+          "rrf_score": 0.031,
+          "rerank_score": -1.9272
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 9,
+          "cosine_similarity": 0.6606,
+          "rrf_score": 0.0301,
+          "rerank_score": -3.6885
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 4
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 12
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 13
+        }
+      ],
+      "max_cosine_similarity": 0.8228,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 12,
+          "cosine_similarity": 0.8228,
+          "rrf_score": 0.0328,
+          "rerank_score": 6.9619
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 3,
+          "cosine_similarity": 0.8117,
+          "rrf_score": 0.0323,
+          "rerank_score": 5.5511
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 13,
+          "cosine_similarity": 0.8005,
+          "rrf_score": 0.0315,
+          "rerank_score": 4.865
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 4,
+          "cosine_similarity": 0.7989,
+          "rrf_score": 0.0315,
+          "rerank_score": 4.0215
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 14,
+          "cosine_similarity": 0.7186,
+          "rrf_score": 0.0295,
+          "rerank_score": 3.6658
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 2
+        }
+      ],
+      "max_cosine_similarity": 0.7664,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7272,
+          "rrf_score": 0.0325,
+          "rerank_score": 7.3136
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7664,
+          "rrf_score": 0.0325,
+          "rerank_score": 6.853
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 4,
+          "cosine_similarity": 0.673,
+          "rrf_score": 0.0282,
+          "rerank_score": 2.5304
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.6789,
+          "rrf_score": 0.0317,
+          "rerank_score": 2.191
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 5,
+          "cosine_similarity": 0.635,
+          "rrf_score": 0.0286,
+          "rerank_score": 2.0345
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 5
+        }
+      ],
+      "max_cosine_similarity": 0.8006,
+      "top_hits": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 5,
+          "cosine_similarity": 0.8006,
+          "rrf_score": 0.0325,
+          "rerank_score": 7.1827
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7615,
+          "rrf_score": 0.0325,
+          "rerank_score": 5.816
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7292,
+          "rrf_score": 0.031,
+          "rerank_score": 5.075
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0152,
+          "rerank_score": 5.0372
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.709,
+          "rrf_score": 0.0297,
+          "rerank_score": 4.9223
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 6
+        }
+      ],
+      "max_cosine_similarity": 0.834,
+      "top_hits": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.834,
+          "rrf_score": 0.0328,
+          "rerank_score": 6.4253
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7693,
+          "rrf_score": 0.0318,
+          "rerank_score": 5.9941
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 15,
+          "cosine_similarity": 0.7029,
+          "rrf_score": 0.0294,
+          "rerank_score": 4.0564
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7446,
+          "rrf_score": 0.0289,
+          "rerank_score": 3.9713
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 5,
+          "cosine_similarity": 0.758,
+          "rrf_score": 0.0318,
+          "rerank_score": 3.1192
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 7
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9
+        }
+      ],
+      "max_cosine_similarity": 0.8544,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.8544,
+          "rrf_score": 0.032,
+          "rerank_score": 5.671
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.7884,
+          "rrf_score": 0.0302,
+          "rerank_score": 4.3902
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7458,
+          "rrf_score": 0.031,
+          "rerank_score": 4.176
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 13,
+          "cosine_similarity": 0.7496,
+          "rrf_score": 0.0315,
+          "rerank_score": 3.5581
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7577,
+          "rrf_score": 0.0299,
+          "rerank_score": 3.4002
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 10
+        }
+      ],
+      "max_cosine_similarity": 0.8756,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 10,
+          "cosine_similarity": 0.8756,
+          "rrf_score": 0.0328,
+          "rerank_score": 8.2786
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7829,
+          "rrf_score": 0.0323,
+          "rerank_score": 4.9818
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 4,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0159,
+          "rerank_score": 2.1581
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7298,
+          "rrf_score": 0.0286,
+          "rerank_score": 1.5703
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 17,
+          "cosine_similarity": 0.7193,
+          "rrf_score": 0.029,
+          "rerank_score": 1.2786
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 14
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 15
+        }
+      ],
+      "max_cosine_similarity": 0.7989,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 4,
+          "cosine_similarity": 0.7776,
+          "rrf_score": 0.0304,
+          "rerank_score": 5.5478
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 4,
+          "cosine_similarity": 0.7682,
+          "rrf_score": 0.0303,
+          "rerank_score": 4.853
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 14,
+          "cosine_similarity": 0.7989,
+          "rrf_score": 0.0305,
+          "rerank_score": 3.2634
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 13,
+          "cosine_similarity": 0.7768,
+          "rrf_score": 0.0289,
+          "rerank_score": 2.8887
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7311,
+          "rrf_score": 0.0143,
+          "rerank_score": 2.6803
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5
+        }
+      ],
+      "max_cosine_similarity": 0.8384,
+      "top_hits": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.8384,
+          "rrf_score": 0.0328,
+          "rerank_score": 7.9086
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 4,
+          "cosine_similarity": 0.7581,
+          "rrf_score": 0.0318,
+          "rerank_score": 4.8392
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7755,
+          "rrf_score": 0.0313,
+          "rerank_score": 4.084
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7397,
+          "rrf_score": 0.0299,
+          "rerank_score": 2.5939
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7614,
+          "rrf_score": 0.0317,
+          "rerank_score": 2.2856
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 8
+        }
+      ],
+      "max_cosine_similarity": 0.8235,
+      "top_hits": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.8235,
+          "rrf_score": 0.0328,
+          "rerank_score": 7.8175
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7048,
+          "rrf_score": 0.0305,
+          "rerank_score": -0.4521
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 7,
+          "cosine_similarity": 0.6518,
+          "rrf_score": 0.0299,
+          "rerank_score": -0.5811
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7427,
+          "rrf_score": 0.032,
+          "rerank_score": -1.4531
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7245,
+          "rrf_score": 0.03,
+          "rerank_score": -1.795
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 5
+        }
+      ],
+      "max_cosine_similarity": 0.7281,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7281,
+          "rrf_score": 0.0328,
+          "rerank_score": 3.529
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.6049,
+          "rrf_score": 0.0296,
+          "rerank_score": -1.7079
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 4,
+          "cosine_similarity": 0.6045,
+          "rrf_score": 0.0285,
+          "rerank_score": -3.5107
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 4,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0159,
+          "rerank_score": -3.9206
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.6526,
+          "rrf_score": 0.0302,
+          "rerank_score": -5.0769
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 12
+        }
+      ],
+      "max_cosine_similarity": 0.7846,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 12,
+          "cosine_similarity": 0.7846,
+          "rrf_score": 0.0323,
+          "rerank_score": 6.5853
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7423,
+          "rrf_score": 0.0318,
+          "rerank_score": 5.4144
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 1,
+          "cosine_similarity": 0.7403,
+          "rrf_score": 0.0323,
+          "rerank_score": 3.9449
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 8,
+          "cosine_similarity": 0.721,
+          "rrf_score": 0.0301,
+          "rerank_score": 2.2688
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 9,
+          "cosine_similarity": 0.708,
+          "rrf_score": 0.0284,
+          "rerank_score": 2.0775
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 12
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 13
+        }
+      ],
+      "max_cosine_similarity": 0.821,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 12,
+          "cosine_similarity": 0.821,
+          "rrf_score": 0.0325,
+          "rerank_score": 6.9409
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 12,
+          "cosine_similarity": 0.8003,
+          "rrf_score": 0.032,
+          "rerank_score": 5.6999
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 12,
+          "cosine_similarity": 0.767,
+          "rrf_score": 0.0304,
+          "rerank_score": 4.5797
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 13,
+          "cosine_similarity": 0.7512,
+          "rrf_score": 0.0306,
+          "rerank_score": 4.5466
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 13,
+          "cosine_similarity": 0.7589,
+          "rrf_score": 0.031,
+          "rerank_score": 3.2578
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 11
+        }
+      ],
+      "max_cosine_similarity": 0.8696,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 11,
+          "cosine_similarity": 0.8696,
+          "rrf_score": 0.0328,
+          "rerank_score": 9.2295
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 11,
+          "cosine_similarity": 0.7327,
+          "rrf_score": 0.0296,
+          "rerank_score": 5.4062
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 12,
+          "cosine_similarity": 0.7343,
+          "rrf_score": 0.0292,
+          "rerank_score": 4.6487
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 16,
+          "cosine_similarity": 0.7225,
+          "rrf_score": 0.0286,
+          "rerank_score": 3.6303
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 17,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0159,
+          "rerank_score": 2.8457
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 16
+        }
+      ],
+      "max_cosine_similarity": 0.9192,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 16,
+          "cosine_similarity": 0.9192,
+          "rrf_score": 0.0328,
+          "rerank_score": 10.5391
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 15,
+          "cosine_similarity": 0.8157,
+          "rrf_score": 0.0318,
+          "rerank_score": 7.3245
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7836,
+          "rrf_score": 0.0289,
+          "rerank_score": 6.8969
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 4,
+          "cosine_similarity": 0.774,
+          "rrf_score": 0.0149,
+          "rerank_score": 6.4829
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7698,
+          "rrf_score": 0.0288,
+          "rerank_score": 6.4177
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 4
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 7
+        }
+      ],
+      "max_cosine_similarity": 0.7742,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7193,
+          "rrf_score": 0.0303,
+          "rerank_score": 5.5761
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7742,
+          "rrf_score": 0.0313,
+          "rerank_score": 5.2871
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7738,
+          "rrf_score": 0.0323,
+          "rerank_score": 4.1768
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7515,
+          "rrf_score": 0.0323,
+          "rerank_score": 3.7617
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7399,
+          "rrf_score": 0.0315,
+          "rerank_score": 3.1799
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 9
+        }
+      ],
+      "max_cosine_similarity": 0.6688,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 9,
+          "cosine_similarity": 0.6688,
+          "rrf_score": 0.0328,
+          "rerank_score": 0.7952
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 7,
+          "cosine_similarity": 0.6512,
+          "rrf_score": 0.0323,
+          "rerank_score": -0.1674
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.6429,
+          "rrf_score": 0.0156,
+          "rerank_score": -8.2812
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 4,
+          "cosine_similarity": 0.6349,
+          "rrf_score": 0.0147,
+          "rerank_score": -8.3683
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 14,
+          "cosine_similarity": 0.6229,
+          "rrf_score": 0.0274,
+          "rerank_score": -8.383
+        }
+      ]
+    },
+    {
+      "id": "q24",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 12
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 13
+        }
+      ],
+      "max_cosine_similarity": 0.8419,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 12,
+          "cosine_similarity": 0.738,
+          "rrf_score": 0.0325,
+          "rerank_score": 7.6797
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 14,
+          "cosine_similarity": 0.7037,
+          "rrf_score": 0.0308,
+          "rerank_score": 7.2095
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 7,
+          "cosine_similarity": 0.715,
+          "rrf_score": 0.0306,
+          "rerank_score": 6.9942
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 13,
+          "cosine_similarity": 0.8419,
+          "rrf_score": 0.032,
+          "rerank_score": 6.2416
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 12,
+          "cosine_similarity": 0.7289,
+          "rrf_score": 0.032,
+          "rerank_score": 5.8693
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "category": "question",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 7
+        }
+      ],
+      "max_cosine_similarity": 0.8156,
+      "top_hits": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7808,
+          "rrf_score": 0.0325,
+          "rerank_score": 5.215
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.8156,
+          "rrf_score": 0.0325,
+          "rerank_score": 2.8863
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7526,
+          "rrf_score": 0.0303,
+          "rerank_score": 1.3377
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7484,
+          "rrf_score": 0.0285,
+          "rerank_score": 0.4473
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7788,
+          "rrf_score": 0.0304,
+          "rerank_score": 0.1794
+        }
+      ]
+    },
+    {
+      "id": "log01",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 2
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 3
+        }
+      ],
+      "max_cosine_similarity": 0.6992,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.6945,
+          "rrf_score": 0.0323,
+          "rerank_score": 1.2458
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.6714,
+          "rrf_score": 0.0323,
+          "rerank_score": -0.6335
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 3,
+          "cosine_similarity": 0.6705,
+          "rrf_score": 0.0308,
+          "rerank_score": -1.4518
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 3,
+          "cosine_similarity": 0.6992,
+          "rrf_score": 0.0323,
+          "rerank_score": -2.0968
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.6477,
+          "rrf_score": 0.0301,
+          "rerank_score": -4.078
+        }
+      ]
+    },
+    {
+      "id": "log02",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9
+        }
+      ],
+      "max_cosine_similarity": 0.8274,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.8274,
+          "rrf_score": 0.0325,
+          "rerank_score": 8.0707
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.7473,
+          "rrf_score": 0.0325,
+          "rerank_score": 6.4959
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7234,
+          "rrf_score": 0.0313,
+          "rerank_score": 2.3445
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.6875,
+          "rrf_score": 0.0299,
+          "rerank_score": 1.961
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.6711,
+          "rrf_score": 0.0286,
+          "rerank_score": -1.7221
+        }
+      ]
+    },
+    {
+      "id": "log03",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 6
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 14
+        }
+      ],
+      "max_cosine_similarity": 0.8232,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 14,
+          "cosine_similarity": 0.8232,
+          "rrf_score": 0.0328,
+          "rerank_score": 6.9582
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 6,
+          "cosine_similarity": 0.755,
+          "rrf_score": 0.0161,
+          "rerank_score": 3.7295
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7348,
+          "rrf_score": 0.0315,
+          "rerank_score": 1.4456
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 10,
+          "cosine_similarity": 0.7143,
+          "rrf_score": 0.0288,
+          "rerank_score": 1.0699
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 11,
+          "cosine_similarity": 0.7158,
+          "rrf_score": 0.0286,
+          "rerank_score": -0.01
+        }
+      ]
+    },
+    {
+      "id": "log04",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 9
+        }
+      ],
+      "max_cosine_similarity": 0.8543,
+      "top_hits": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.8409,
+          "rrf_score": 0.0315,
+          "rerank_score": 8.9475
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.8543,
+          "rrf_score": 0.0325,
+          "rerank_score": 8.8172
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7645,
+          "rrf_score": 0.0299,
+          "rerank_score": 7.6184
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7764,
+          "rrf_score": 0.0318,
+          "rerank_score": 7.5406
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.7445,
+          "rrf_score": 0.0296,
+          "rerank_score": 7.4263
+        }
+      ]
+    },
+    {
+      "id": "log05",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8
+        }
+      ],
+      "max_cosine_similarity": 0.8154,
+      "top_hits": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.8154,
+          "rrf_score": 0.0328,
+          "rerank_score": 8.9439
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.732,
+          "rrf_score": 0.0291,
+          "rerank_score": 7.4818
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7403,
+          "rrf_score": 0.0296,
+          "rerank_score": 7.3603
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.739,
+          "rrf_score": 0.0302,
+          "rerank_score": 6.9823
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7456,
+          "rrf_score": 0.0303,
+          "rerank_score": 6.8066
+        }
+      ]
+    },
+    {
+      "id": "log06",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 4
+        }
+      ],
+      "max_cosine_similarity": 0.8593,
+      "top_hits": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 4,
+          "cosine_similarity": 0.8593,
+          "rrf_score": 0.0328,
+          "rerank_score": 7.2615
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 3,
+          "cosine_similarity": 0.77,
+          "rrf_score": 0.0323,
+          "rerank_score": 3.8762
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.7256,
+          "rrf_score": 0.031,
+          "rerank_score": 3.7888
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7483,
+          "rrf_score": 0.0313,
+          "rerank_score": 2.1667
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7472,
+          "rrf_score": 0.0308,
+          "rerank_score": 1.9934
+        }
+      ]
+    },
+    {
+      "id": "log07",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 8
+        }
+      ],
+      "max_cosine_similarity": 0.8769,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 8,
+          "cosine_similarity": 0.8769,
+          "rrf_score": 0.0328,
+          "rerank_score": 9.0883
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7551,
+          "rrf_score": 0.0323,
+          "rerank_score": 6.5676
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 9,
+          "cosine_similarity": 0.6988,
+          "rrf_score": 0.0304,
+          "rerank_score": 1.7973
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 3,
+          "cosine_similarity": 0.7273,
+          "rrf_score": 0.0302,
+          "rerank_score": 0.1004
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 7,
+          "cosine_similarity": 0.669,
+          "rrf_score": 0.0279,
+          "rerank_score": -0.0426
+        }
+      ]
+    },
+    {
+      "id": "log08",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 6
+        }
+      ],
+      "max_cosine_similarity": 0.8175,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.8106,
+          "rrf_score": 0.0315,
+          "rerank_score": 7.7728
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.801,
+          "rrf_score": 0.0301,
+          "rerank_score": 7.3439
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.8175,
+          "rrf_score": 0.0325,
+          "rerank_score": 7.0442
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 4,
+          "cosine_similarity": 0.769,
+          "rrf_score": 0.0253,
+          "rerank_score": 6.7985
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 15,
+          "cosine_similarity": 0.7907,
+          "rrf_score": 0.0282,
+          "rerank_score": 6.5544
+        }
+      ]
+    },
+    {
+      "id": "log09",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 2
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 3
+        }
+      ],
+      "max_cosine_similarity": 0.8548,
+      "top_hits": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 3,
+          "cosine_similarity": 0.8548,
+          "rrf_score": 0.0318,
+          "rerank_score": 8.3556
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 4,
+          "cosine_similarity": 0.7744,
+          "rrf_score": 0.0315,
+          "rerank_score": 8.1622
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 2,
+          "cosine_similarity": 0.8351,
+          "rrf_score": 0.0323,
+          "rerank_score": 8.0193
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.7609,
+          "rrf_score": 0.0306,
+          "rerank_score": 5.2637
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.7816,
+          "rrf_score": 0.031,
+          "rerank_score": 5.0662
+        }
+      ]
+    },
+    {
+      "id": "log10",
+      "category": "error_log",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 5
+        }
+      ],
+      "max_cosine_similarity": 0.8077,
+      "top_hits": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 5,
+          "cosine_similarity": 0.8077,
+          "rrf_score": 0.0328,
+          "rerank_score": 8.8149
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.7612,
+          "rrf_score": 0.0301,
+          "rerank_score": 7.0501
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.7648,
+          "rrf_score": 0.031,
+          "rerank_score": 6.9839
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.7398,
+          "rrf_score": 0.0294,
+          "rerank_score": 5.9922
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8,
+          "cosine_similarity": 0.7468,
+          "rrf_score": 0.0152,
+          "rerank_score": 5.8755
+        }
+      ]
+    },
+    {
+      "id": "u01",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.617,
+      "top_hits": [
+        {
+          "source": "ec2-status-checks.pdf",
+          "page": 5,
+          "cosine_similarity": 0.5929,
+          "rrf_score": 0.0312,
+          "rerank_score": -7.3581
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.617,
+          "rrf_score": 0.0315,
+          "rerank_score": -10.353
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 16,
+          "cosine_similarity": 0.5874,
+          "rrf_score": 0.0306,
+          "rerank_score": -10.4322
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 17,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0164,
+          "rerank_score": -10.5003
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 15,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0149,
+          "rerank_score": -10.6225
+        }
+      ]
+    },
+    {
+      "id": "u02",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.4174,
+      "top_hits": [
+        {
+          "source": "ec2-status-checks.pdf",
+          "page": 7,
+          "cosine_similarity": 0.4112,
+          "rrf_score": 0.0147,
+          "rerank_score": -10.8926
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 14,
+          "cosine_similarity": 0.4174,
+          "rrf_score": 0.0301,
+          "rerank_score": -11.1659
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 4,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0143,
+          "rerank_score": -11.2277
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.408,
+          "rrf_score": 0.0141,
+          "rerank_score": -11.2303
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 14,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0147,
+          "rerank_score": -11.2378
+        }
+      ]
+    },
+    {
+      "id": "u03",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.6552,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.6552,
+          "rrf_score": 0.0328,
+          "rerank_score": -2.1216
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.5806,
+          "rrf_score": 0.0149,
+          "rerank_score": -4.6927
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0147,
+          "rerank_score": -6.8481
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 10,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0161,
+          "rerank_score": -6.9716
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 6,
+          "cosine_similarity": 0.5742,
+          "rrf_score": 0.0288,
+          "rerank_score": -7.1927
+        }
+      ]
+    },
+    {
+      "id": "u04",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.6586,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 11,
+          "cosine_similarity": 0.656,
+          "rrf_score": 0.0313,
+          "rerank_score": -3.7262
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 17,
+          "cosine_similarity": 0.6586,
+          "rrf_score": 0.0325,
+          "rerank_score": -5.2158
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9,
+          "cosine_similarity": 0.6099,
+          "rrf_score": 0.0283,
+          "rerank_score": -5.4378
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 11,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0145,
+          "rerank_score": -6.4416
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 12,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0149,
+          "rerank_score": -6.7815
+        }
+      ]
+    },
+    {
+      "id": "u05",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.4898,
+      "top_hits": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 4,
+          "cosine_similarity": 0.4854,
+          "rrf_score": 0.0154,
+          "rerank_score": -11.3163
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 2,
+          "cosine_similarity": 0.4884,
+          "rrf_score": 0.0156,
+          "rerank_score": -11.3182
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 6,
+          "cosine_similarity": 0.4898,
+          "rrf_score": 0.0161,
+          "rerank_score": -11.3186
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 7,
+          "cosine_similarity": 0.4367,
+          "rrf_score": 0.0262,
+          "rerank_score": -11.3524
+        },
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 6,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0147,
+          "rerank_score": -11.3719
+        }
+      ]
+    },
+    {
+      "id": "u06",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.5251,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 8,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0161,
+          "rerank_score": -10.3153
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 5,
+          "cosine_similarity": 0.5131,
+          "rrf_score": 0.0145,
+          "rerank_score": -10.616
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 10,
+          "cosine_similarity": 0.5251,
+          "rrf_score": 0.032,
+          "rerank_score": -10.8906
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 17,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0156,
+          "rerank_score": -10.9025
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 3,
+          "cosine_similarity": 0.518,
+          "rrf_score": 0.0154,
+          "rerank_score": -10.9441
+        }
+      ]
+    },
+    {
+      "id": "u07",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.4711,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.4711,
+          "rrf_score": 0.0164,
+          "rerank_score": -6.8941
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 13,
+          "cosine_similarity": 0.4093,
+          "rrf_score": 0.0154,
+          "rerank_score": -10.302
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 17,
+          "cosine_similarity": 0.4084,
+          "rrf_score": 0.0149,
+          "rerank_score": -10.4646
+        },
+        {
+          "source": "ec2-status-checks.pdf",
+          "page": 5,
+          "cosine_similarity": 0.4248,
+          "rrf_score": 0.0159,
+          "rerank_score": -10.8628
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 14,
+          "cosine_similarity": 0.4354,
+          "rrf_score": 0.0161,
+          "rerank_score": -10.9892
+        }
+      ]
+    },
+    {
+      "id": "u08",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.5463,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 12,
+          "cosine_similarity": 0.5463,
+          "rrf_score": 0.0159,
+          "rerank_score": -10.9446
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 9,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0149,
+          "rerank_score": -11.0063
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 4,
+          "cosine_similarity": 0.5427,
+          "rrf_score": 0.0156,
+          "rerank_score": -11.1587
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 6,
+          "cosine_similarity": 0.5404,
+          "rrf_score": 0.0154,
+          "rerank_score": -11.1587
+        },
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 2,
+          "cosine_similarity": 0.5386,
+          "rrf_score": 0.0147,
+          "rerank_score": -11.1588
+        }
+      ]
+    },
+    {
+      "id": "u09",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.5026,
+      "top_hits": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 4,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0147,
+          "rerank_score": -10.8722
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 4,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0145,
+          "rerank_score": -11.0468
+        },
+        {
+          "source": "ec2-status-checks.pdf",
+          "page": 7,
+          "cosine_similarity": 0.5,
+          "rrf_score": 0.0149,
+          "rerank_score": -11.1426
+        },
+        {
+          "source": "ec2-status-checks.pdf",
+          "page": 4,
+          "cosine_similarity": 0.5026,
+          "rrf_score": 0.0152,
+          "rerank_score": -11.1467
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 10,
+          "cosine_similarity": 0.4996,
+          "rrf_score": 0.0272,
+          "rerank_score": -11.1724
+        }
+      ]
+    },
+    {
+      "id": "u10",
+      "category": "unanswerable",
+      "answerable": false,
+      "expected_refs": [],
+      "max_cosine_similarity": 0.4187,
+      "top_hits": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 2,
+          "cosine_similarity": 0.4187,
+          "rrf_score": 0.0164,
+          "rerank_score": -8.0057
+        },
+        {
+          "source": "ec2-status-checks.pdf",
+          "page": 7,
+          "cosine_similarity": 0.3887,
+          "rrf_score": 0.0147,
+          "rerank_score": -10.4789
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.3831,
+          "rrf_score": 0.0143,
+          "rerank_score": -11.1056
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5,
+          "cosine_similarity": 0.0,
+          "rrf_score": 0.0147,
+          "rerank_score": -11.1239
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 1,
+          "cosine_similarity": 0.3917,
+          "rrf_score": 0.0152,
+          "rerank_score": -11.1584
+        }
+      ]
+    }
+  ]
+}

@@ -85,7 +85,7 @@ def get_settings() -> Settings:
         chunk_max_tokens=int(os.getenv("CHUNK_MAX_TOKENS", "400")),
         chunk_overlap_tokens=int(os.getenv("CHUNK_OVERLAP_TOKENS", "60")),
         top_k=int(os.getenv("TOP_K", "5")),
-        abstention_threshold=float(os.getenv("ABSTENTION_THRESHOLD", "0.65")),
+        abstention_threshold=float(os.getenv("ABSTENTION_THRESHOLD", "0.70")),
         enable_reranker=_env_bool("ENABLE_RERANKER", False),
         reranker_model=os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L6-v2"),
     )

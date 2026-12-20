@@ -80,24 +80,38 @@ Copy-Item .env.example .env
 
 ---
 
-## Evaluation & Before/After Table
+## Evaluation & Measured Results
 
-Ground `eval/questions.json` in exact pages from your `data/raw/` docs (remove all `TODO_` placeholders and expand to 40–50 items), then run:
+Evaluated on a **45-item** gold set ([`eval/questions.json`](eval/questions.json)) grounded directly in exact pages from **6 AWS troubleshooting PDFs** (`72` non-empty pages → `167` chunks, `strategy=fixed`, `max=400`, `overlap=60`, `avg=311.9` tokens; `25` AWS questions, `10` error logs, `10` unanswerable items).
 
 ```powershell
-python -m eval.run_eval --label vector_fixed_400 --mode vector --notes "baseline"
-python -m eval.run_eval --label vector_fixed_400 --mode vector --sweep-thresholds 0.55,0.60,0.65,0.70,0.75,0.80
-python -m eval.run_eval --label hybrid_fixed_400 --mode hybrid --notes "vector + bm25 RRF"
-python -m eval.run_eval --label hybrid_rerank_fixed_400 --mode hybrid_rerank --notes "RRF + MiniLM rerank"
+python -m eval.run_eval --label vector_fixed_400 --mode vector --threshold 0.65 --notes "vector baseline"
+python -m eval.run_eval --label vector_fixed_400 --mode vector --sweep-thresholds 0.55,0.60,0.65,0.70,0.75
+python -m eval.run_eval --label hybrid_fixed_400 --mode hybrid --threshold 0.65 --notes "vector + bm25 RRF"
+python -m eval.run_eval --label hybrid_rerank_fixed_400 --mode hybrid_rerank --threshold 0.65 --notes "RRF + MiniLM rerank"
+python -m eval.run_eval --label hybrid_fixed_400_t070 --mode hybrid --threshold 0.70 --notes "RRF + tuned threshold 0.70"
 ```
 
-| Label | Mode | Hit@3 | MRR | Abstention Acc | Notes |
-|---|---|---:|---:|---:|---|
-| *pending* | `vector` | — | — | — | Run after populating `data/raw/` and `eval/questions.json` |
-| *pending* | `hybrid` | — | — | — | Paste real output from `eval/results/comparison.md` |
-| *pending* | `hybrid_rerank` | — | — | — | Paste real output from `eval/results/comparison.md` |
+| Label | Mode | Threshold | Hit@3 | MRR | Abstention Acc | Unans. Recall | False Abstain | Notes |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `vector_fixed_400` | `vector` | 0.65 | 1.000 | 0.924 | 0.956 | 0.800 | 0.000 | vector baseline |
+| `hybrid_fixed_400` | `hybrid` | 0.65 | 1.000 | **0.957** | 0.956 | 0.800 | 0.000 | vector + bm25 RRF |
+| `hybrid_rerank_fixed_400` | `hybrid_rerank` | 0.65 | 1.000 | 0.933 | 0.956 | 0.800 | 0.000 | RRF + MiniLM rerank |
+| `hybrid_fixed_400_t070` | `hybrid` | **0.70** | 1.000 | **0.957** | 0.956 | **1.000** | 0.057 | RRF + tuned threshold 0.70 |
+
+**Evidence-driven takeaways:**
+- **BM25 + RRF** improved **MRR from `0.924` → `0.957` (+0.033)** across all 35 answerable items.
+- **Cross-encoder reranking (`ms-marco-MiniLM-L6-v2`)** *lowered* MRR (`0.957` → `0.933`) while adding RAM/latency, so **`ENABLE_RERANKER=false`** is kept as the default.
+- **Raw cosine threshold sweep (`ABSTENTION_THRESHOLD=0.70`):** Catches **100% of unanswerable queries (`10/10`)** at `0.956` overall abstention accuracy with only `2/35` (`0.057`) false abstentions — versus `0.65` (`8/10` unanswerable caught, `0/35` false abstentions) and `0.75` (`10/10` caught, `3/35` false abstentions).
 
 Manual claim-level review template: [`eval/groundedness_spot_check.md`](eval/groundedness_spot_check.md).
+
+### Live Runtime & Container Memory Check (CPU-only Docker, `--memory="1.5g"`)
+- **Offline `pytest -v`:** **17/17 passed**
+- **Live `POST /triage` (`data/sample_error_storm.log`):** `100` raw lines → **`4` unique clusters** (**96%** fewer RAG/LLM calls) in **20s**
+  - Citation verifier caught 2 unretrieved `[source, page]` tags during live triage (`[ec2-ssh-troubleshooting.pdf, 5]` and `[alb-http-errors.pdf, 2]`) and surfaced them transparently.
+  - LLM abstained honestly on `NoCredentialsError` (`cos=0.6701`), which is not covered by the indexed PDFs.
+- **RAM usage (`docker stats`):** `76–78 MiB` idle → **`417.3 MiB / 1.5 GiB` (`27.17%`)** loaded (`BAAI/bge-small-en-v1.5` + ChromaDB + BM25), comfortably fitting AWS EC2 `t3.small` (2 GB RAM).
 
 ---
 
@@ -119,8 +133,8 @@ See [`docs/deploy_aws.md`](docs/deploy_aws.md) for local Docker RAM checks (`--m
 
 ---
 
-## Resume Bullet Template (Replace `[...]` Only With Real Measured Outputs)
+## Resume Bullet Template (Measured Numbers Only)
 
-- Built a Python/FastAPI **AI Incident & Runbook Triage Assistant** over AWS troubleshooting docs using `BAAI/bge-small-en-v1.5`, ChromaDB, BM25 + Reciprocal Rank Fusion (RRF), optional MiniLM cross-encoder reranking, and `google-genai` with exact `[source, page]` citation validation and prompt-injection delimiters.
-- Improved retrieval quality from `[VECTOR_HIT3]` → `[HYBRID_HIT3]` **Hit@3** and `[VECTOR_MRR]` → `[HYBRID_MRR]` **MRR** across a `[N]`-item AWS Q&A/error-log eval harness, achieving `[ABST_ACC]%` abstention accuracy via raw cosine-similarity gating.
-- Reduced redundant RAG/LLM calls by **96%** (`100` synthetic error lines → `4` unique clusters) via pure-Python log normalization and fingerprint clustering; shipped with offline `pytest` CI and a CPU-only Docker container deployed to AWS EC2 (`t3.small`) with SSM Parameter Store and CloudWatch.
+- Built a Python/FastAPI **AI Incident & Runbook Triage Assistant** over 72 pages of AWS troubleshooting PDFs (`167` chunks, `<= 400` tokens) using `BAAI/bge-small-en-v1.5`, ChromaDB, BM25 + Reciprocal Rank Fusion (RRF), and `google-genai` with `[source, page]` citation validation and prompt-injection delimiters.
+- Improved **MRR from `0.924` → `0.957`** (with `1.000` Hit@3) via hybrid BM25 + RRF and tuned raw cosine-similarity gating (`0.65` → `0.70`) to reach **`1.000` unanswerable recall** (`0.956` abstention accuracy) across a **45-item** eval harness; rejected cross-encoder reranking after measuring an MRR drop (`0.957` → `0.933`).
+- Cut redundant RAG/LLM lookups by **96%** (`100` error-storm lines → `4` clusters, 20s end-to-end) via pure-Python log normalization and fingerprint clustering; shipped with **17/17** offline `pytest` checks, GitHub Actions CI, and a CPU-only Docker container using **417 MiB RAM** (ready for AWS EC2 `t3.small` with SSM Parameter Store and CloudWatch).

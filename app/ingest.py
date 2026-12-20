@@ -140,6 +140,13 @@ def ingest(
 
     print(f"Loading documents from {settings.raw_data_dir} ...")
     pages = load_documents(settings.raw_data_dir)
+    if not pages:
+        raise RuntimeError(
+            f"Loaded 0 non-empty text pages from {settings.raw_data_dir}. "
+            "If your PDFs were created with 'Microsoft: Print To PDF', they contain only images "
+            "with no selectable text layer. Re-save them using the browser's built-in 'Save as PDF' "
+            "destination (not 'Microsoft Print to PDF'), or save them as .md/.txt files."
+        )
     print(f"Loaded {len(pages)} non-empty document pages.")
 
     print(f"Loading tokenizer for {settings.embedding_model} ...")
