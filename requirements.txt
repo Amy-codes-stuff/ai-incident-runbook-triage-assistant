@@ -1,0 +1,16 @@
+# Install CPU-only PyTorch FIRST (before pip install -r requirements.txt):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# Do NOT add raw `torch` to this file so CUDA wheels are never pulled.
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+python-dotenv>=1.0.1
+pymupdf>=1.24.0
+sentence-transformers>=3.0.0
+transformers>=4.41.0
+chromadb>=0.5.0
+rank-bm25>=0.2.2
+google-genai>=1.0.0
+httpx>=0.27.0
+pytest>=8.2.0

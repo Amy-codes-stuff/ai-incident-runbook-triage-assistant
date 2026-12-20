@@ -1,0 +1,110 @@
+{
+  "_comment": "STARTER TEMPLATE ONLY. data/raw/ had no AWS docs when Phase 3 ran. Replace every TODO_*.pdf and page number with exact sources/pages from your ingested data/raw/ docs, and expand to 40-50 items (~10 error_log snippets, ~8 unanswerable questions).",
+  "questions": [
+    {
+      "id": "q01",
+      "category": "question",
+      "query": "Why does my SSH connection to an EC2 Linux instance time out?",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_ec2-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "q02",
+      "category": "question",
+      "query": "How do I troubleshoot an EC2 instance that fails the instance status check?",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_ec2-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "q03",
+      "category": "question",
+      "query": "What causes an S3 AccessDenied error even when the bucket policy allows GetObject?",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_s3-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "q04",
+      "category": "question",
+      "query": "Why is my Application Load Balancer returning HTTP 502 Bad Gateway errors?",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_alb-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "q05",
+      "category": "question",
+      "query": "How do I fix IAM role permissions when an EC2 instance cannot pull from ECR?",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_iam-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "q06",
+      "category": "question",
+      "query": "What should I check when a VPC subnet cannot reach the internet through a NAT gateway?",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_vpc-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "log01",
+      "category": "error_log",
+      "query": "ERROR botocore.exceptions.ClientError: An error occurred (AccessDenied) when calling the GetObject operation: Access Denied",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_s3-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "log02",
+      "category": "error_log",
+      "query": "ssh: connect to host 203.0.113.10 port 22: Connection timed out",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_ec2-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "log03",
+      "category": "error_log",
+      "query": "ELB health check failed with status code 503 Service Unavailable on target i-0abc123def456",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_alb-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "log04",
+      "category": "error_log",
+      "query": "botocore.exceptions.NoCredentialsError: Unable to locate credentials",
+      "answerable": true,
+      "expected_refs": [{"source": "TODO_iam-troubleshooting.pdf", "page": 1}]
+    },
+    {
+      "id": "u01",
+      "category": "unanswerable",
+      "query": "How do I configure a Kubernetes HorizontalPodAutoscaler on Google GKE?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u02",
+      "category": "unanswerable",
+      "query": "What is the recipe for making masala chai at home?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u03",
+      "category": "unanswerable",
+      "query": "How do I reset the administrator password on an on-premise VMware ESXi host?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u04",
+      "category": "unanswerable",
+      "query": "What is the exact price of an AWS t3.small instance in ap-south-1 next year?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "u05",
+      "category": "unanswerable",
+      "query": "How do I fix a React hydration mismatch error in Next.js App Router?",
+      "answerable": false,
+      "expected_refs": []
+    }
+  ]
+}

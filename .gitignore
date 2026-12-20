@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated vector/keyword indexes
+data/chroma/
+data/bm25.pkl
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

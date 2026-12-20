@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Incident &amp; Runbook Triage Assistant</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --warn-bg: #451a03;
+      --warn-border: #d97706;
+      --warn-text: #fde68a;
+      --err-bg: #450a0a;
+      --err-border: #ef4444;
+      --err-text: #fecaca;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 1rem 1.5rem;
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 0.15rem;
+    }
+    .header-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+    }
+    .header-links a:hover { border-color: var(--accent); }
+
+    main {
+      max-width: 980px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.65rem 1rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.8rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea.mono {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .controls-left select { width: auto; min-width: 150px; padding: 0.45rem 0.65rem; font-size: 0.85rem; }
+
+    button.primary {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.secondary:hover { border-color: var(--accent); }
+
+    .banner {
+      border-radius: 8px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.88rem;
+      margin-bottom: 0.9rem;
+      border: 1px solid;
+    }
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .banner.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .banner.info {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--accent-dark);
+      color: #bae6fd;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+      font-size: 0.8rem;
+    }
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+    .badge.good { border-color: var(--ok); color: #86efac; }
+    .badge.abstain { border-color: var(--warn-border); color: var(--warn-text); }
+    .badge.count { background: #0c4a6e; border-color: var(--accent-dark); color: #bae6fd; font-weight: 700; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+    .chip.verified { border-color: #16a34a; color: #86efac; }
+    .chip.invalid { border-color: #dc2626; color: #fca5a5; }
+
+    .answer-text {
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+    }
+
+    .fingerprint {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.65rem;
+      margin: 0.45rem 0 0.75rem;
+      word-break: break-word;
+    }
+
+    details {
+      margin-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.6rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    .snippet-item {
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.65rem;
+      background: var(--bg);
+      border-radius: 6px;
+      border-left: 3px solid var(--border);
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>AI Incident &amp; Runbook Triage Assistant</h1>
+        <div class="subtitle">Grounded AWS runbook RAG + pure-Python log deduplication</div>
+      </div>
+      <div class="header-links">
+        <a href="/docs" target="_blank" rel="noopener">API Docs (/docs)</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="ask" role="tab" aria-selected="true">Ask Runbook</button>
+      <button class="tab-btn" data-tab="triage" role="tab" aria-selected="false">Triage Logs</button>
+    </div>
+
+    <!-- Tab 1: Ask Runbook -->
+    <section id="tab-ask" class="panel active" role="tabpanel">
+      <div class="card">
+        <label for="ask-input">AWS Troubleshooting Question or Error Snippet</label>
+        <textarea id="ask-input" rows="3" placeholder="e.g. Why does my SSH connection to an EC2 Linux instance time out?"></textarea>
+        <div class="controls">
+          <div class="controls-left">
+            <select id="ask-mode" aria-label="Retrieval mode">
+              <option value="vector">vector</option>
+              <option value="hybrid">hybrid (RRF)</option>
+            </select>
+            <span class="muted">Abstention uses raw vector cosine similarity.</span>
+          </div>
+          <button id="ask-submit" class="primary">Ask Runbook</button>
+        </div>
+      </div>
+      <div id="ask-output"></div>
+    </section>
+
+    <!-- Tab 2: Triage Logs -->
+    <section id="tab-triage" class="panel" role="tabpanel">
+      <div class="card">
+        <label for="triage-input">Paste Raw Incident Logs (repeated lines are clustered before RAG)</label>
+        <textarea id="triage-input" class="mono" rows="9" placeholder="Paste multi-line error logs here or click Load sample error storm..."></textarea>
+        <div class="controls">
+          <div class="controls-left">
+            <button id="load-sample" class="secondary" type="button">Load sample error storm</button>
+            <select id="triage-mode" aria-label="Triage retrieval mode">
+              <option value="vector">vector</option>
+              <option value="hybrid">hybrid (RRF)</option>
+            </select>
+          </div>
+          <button id="triage-submit" class="primary">Triage Logs</button>
+        </div>
+      </div>
+      <div id="triage-output"></div>
+    </section>
+  </main>
+
+  <script>
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const panels = {
+      ask: document.getElementById("tab-ask"),
+      triage: document.getElementById("tab-triage"),
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabButtons.forEach((b) => {
+          const isActive = b.dataset.tab === target;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-selected", String(isActive));
+        });
+        Object.entries(panels).forEach(([key, el]) => {
+          el.classList.toggle("active", key === target);
+        });
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderCitationChips(citations, verifiedTags, invalidTags) {
+      const verifiedSet = new Set((verifiedTags || []).map((t) => t.toLowerCase()));
+      const invalidSet = new Set((invalidTags || []).map((t) => t.toLowerCase()));
+      const parts = [];
+
+      (citations || []).forEach((c) => {
+        const label = `[${c.source}, ${c.page}]`;
+        const cls = verifiedSet.has(label.toLowerCase()) ? "chip verified" : "chip";
+        const scoreParts = [`cos ${Number(c.cosine_similarity).toFixed(3)}`];
+        if (c.rrf_score !== null && c.rrf_score !== undefined) {
+          scoreParts.push(`rrf ${Number(c.rrf_score).toFixed(4)}`);
+        }
+        if (c.rerank_score !== null && c.rerank_score !== undefined) {
+          scoreParts.push(`rerank ${Number(c.rerank_score).toFixed(2)}`);
+        }
+        parts.push(`<span class="${cls}">${escapeHtml(label)} · ${escapeHtml(scoreParts.join(" | "))}</span>`);
+      });
+
+      (invalidTags || []).forEach((tag) => {
+        if (invalidSet.has(tag.toLowerCase())) {
+          parts.push(`<span class="chip invalid">Unverified: ${escapeHtml(tag)}</span>`);
+        }
+      });
+
+      return parts.length ? `<div class="chips">${parts.join("")}</div>` : "";
+    }
+
+    function renderSnippets(citations) {
+      if (!citations || !citations.length) return "";
+      const items = citations.map((c) => `
+        <div class="snippet-item">
+          <div><strong>[${escapeHtml(c.source)}, ${escapeHtml(c.page)}]</strong> (cos=${Number(c.cosine_similarity).toFixed(4)})</div>
+          <div>${escapeHtml(c.snippet || "")}</div>
+        </div>
+      `).join("");
+      return `<details><summary>Retrieved passages (${citations.length})</summary>${items}</details>`;
+    }
+
+    // Ask Runbook handler
+    const askBtn = document.getElementById("ask-submit");
+    const askOutput = document.getElementById("ask-output");
+
+    askBtn.addEventListener("click", async () => {
+      const question = document.getElementById("ask-input").value.trim();
+      const retrieval_mode = document.getElementById("ask-mode").value;
+      if (question.length < 3) {
+        askOutput.innerHTML = `<div class="banner error">Please enter a question (at least 3 characters).</div>`;
+        return;
+      }
+      askBtn.disabled = true;
+      askBtn.textContent = "Searching...";
+      askOutput.innerHTML = "";
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, retrieval_mode }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+
+        const abstainBanner = data.abstained
+          ? `<div class="banner warn"><strong>Abstained:</strong> ${escapeHtml(data.abstention_reason || "Evidence below threshold.")}</div>`
+          : "";
+
+        askOutput.innerHTML = `
+          <div class="card">
+            ${abstainBanner}
+            <div class="meta-row">
+              <span class="badge ${data.abstained ? "abstain" : "good"}">
+                ${data.abstained ? "ABSTAINED" : "ANSWERED"}
+              </span>
+              <span class="badge">max_cosine: ${Number(data.max_cosine_similarity).toFixed(4)}</span>
+              <span class="badge">threshold: ${Number(data.abstention_threshold).toFixed(2)}</span>
+              <span class="badge">mode: ${escapeHtml(data.retrieval_mode)}</span>
+              ${data.model_used ? `<span class="badge">model: ${escapeHtml(data.model_used)}</span>` : ""}
+            </div>
+            <div class="answer-text">${escapeHtml(data.answer)}</div>
+            ${renderCitationChips(data.citations, data.verified_citation_tags, data.invalid_citation_tags)}
+            ${renderSnippets(data.citations)}
+          </div>
+        `;
+      } catch (err) {
+        askOutput.innerHTML = `<div class="banner error">Request failed: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "Ask Runbook";
+      }
+    });
+
+    // Load sample error storm handler
+    const loadSampleBtn = document.getElementById("load-sample");
+    const triageInput = document.getElementById("triage-input");
+    const triageOutput = document.getElementById("triage-output");
+
+    loadSampleBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/sample-logs");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        triageInput.value = text.trim();
+      } catch (err) {
+        triageOutput.innerHTML = `<div class="banner error">Could not load sample logs: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    // Triage Logs handler
+    const triageBtn = document.getElementById("triage-submit");
+    triageBtn.addEventListener("click", async () => {
+      const logs = triageInput.value.trim();
+      const retrieval_mode = document.getElementById("triage-mode").value;
+      if (!logs) {
+        triageOutput.innerHTML = `<div class="banner error">Paste some log lines or click "Load sample error storm".</div>`;
+        return;
+      }
+      triageBtn.disabled = true;
+      triageBtn.textContent = "Clustering & triaging...";
+      triageOutput.innerHTML = "";
+
+      try {
+        const res = await fetch("/triage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ logs, retrieval_mode }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+
+        const savedPct = data.total_lines > 0
+          ? Math.round((1 - data.unique_clusters / data.total_lines) * 100)
+          : 0;
+
+        const summary = `
+          <div class="banner info">
+            Collapsed <strong>${data.total_lines}</strong> raw log line(s) into
+            <strong>${data.unique_clusters}</strong> unique cluster(s)
+            (<strong>${savedPct}%</strong> fewer RAG/LLM lookups).
+          </div>
+        `;
+
+        const cards = (data.clusters || []).map((c, idx) => {
+          const abstainBanner = c.abstained
+            ? `<div class="banner warn">Abstained — insufficient runbook evidence (max_cosine=${Number(c.max_cosine_similarity).toFixed(4)}).</div>`
+            : "";
+          return `
+            <div class="card">
+              <div class="meta-row">
+                <span class="badge count">Cluster #${idx + 1} · ${c.count} occurrence(s)</span>
+                <span class="badge ${c.abstained ? "abstain" : "good"}">${c.abstained ? "ABSTAINED" : "ANSWERED"}</span>
+                <span class="badge">max_cosine: ${Number(c.max_cosine_similarity).toFixed(4)}</span>
+              </div>
+              <div class="fingerprint"><strong>Fingerprint:</strong> ${escapeHtml(c.fingerprint)}</div>
+              ${abstainBanner}
+              <div class="answer-text">${escapeHtml(c.answer)}</div>
+              ${renderCitationChips(c.citations, c.verified_citation_tags, c.invalid_citation_tags)}
+              ${renderSnippets(c.citations)}
+            </div>
+          `;
+        }).join("");
+
+        triageOutput.innerHTML = summary + cards;
+      } catch (err) {
+        triageOutput.innerHTML = `<div class="banner error">Triage failed: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        triageBtn.disabled = false;
+        triageBtn.textContent = "Triage Logs";
+      }
+    });
+  </script>
+</body>
+</html>
