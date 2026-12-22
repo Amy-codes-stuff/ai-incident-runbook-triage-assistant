@@ -53,6 +53,9 @@ class Settings:
     enable_reranker: bool
     reranker_model: str
 
+    # Phase 2 alert intake (optional shared secret checked via X-Alert-Token)
+    alert_webhook_token: str = ""
+
     def __post_init__(self) -> None:
         if self.chunk_max_tokens > MAX_SAFE_CHUNK_TOKENS:
             raise ValueError(
@@ -88,4 +91,5 @@ def get_settings() -> Settings:
         abstention_threshold=float(os.getenv("ABSTENTION_THRESHOLD", "0.70")),
         enable_reranker=_env_bool("ENABLE_RERANKER", False),
         reranker_model=os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L6-v2"),
+        alert_webhook_token=os.getenv("ALERT_WEBHOOK_TOKEN", "").strip(),
     )

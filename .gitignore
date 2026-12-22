@@ -12,9 +12,16 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Generated vector/keyword indexes
+# Generated vector/keyword indexes & runtime state
 data/chroma/
 data/bm25.pkl
+data/mcp_audit.jsonl
+data/pending_approvals.jsonl
+
+# Terraform build/state artifacts
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/lambda_forwarder.zip
 
 # OS & editor files
 .DS_Store

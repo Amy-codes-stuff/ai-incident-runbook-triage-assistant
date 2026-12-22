@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 from functools import lru_cache
+from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -13,15 +15,27 @@ from app.config import PROJECT_ROOT, Settings, get_settings
 from app.generate import ABSTENTION_TEXT, generate_grounded_answer
 from app.retrieval import RetrievedChunk, VectorRetriever
 from app.schemas import (
+    ApprovalDecisionRequest,
+    ApprovalRecord,
     AskRequest,
     AskResponse,
     Citation,
+    CloudWatchAlarmPayload,
+    CloudWatchAlertResponse,
     HealthResponse,
     LogClusterResult,
+    MCPToolSummary,
     TriageRequest,
     TriageResponse,
 )
 from app.triage import cluster_logs
+from mcp_server.sre_tools import (
+    TOOL_SPECS,
+    ApprovalStore,
+    append_audit_log,
+    dispatch_tool,
+    get_approval_store,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -236,3 +250,222 @@ def triage(payload: TriageRequest) -> TriageResponse:
     except Exception as exc:
         logger.exception("Error handling /triage request")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+# ---------- Phase 2: Event-Driven CloudWatch Alert Triage & Human Approvals ----------
+
+def process_cloudwatch_alert(
+    payload: CloudWatchAlarmPayload,
+    *,
+    retriever: VectorRetriever | None = None,
+    settings: Settings | None = None,
+    llm_fn=None,
+    cw_client=None,
+    logs_client=None,
+    approval_store: ApprovalStore | None = None,
+    audit_path: Path | None = None,
+) -> CloudWatchAlertResponse:
+    """Handle a CloudWatch alarm through the read-only MCP tool layer."""
+    cfg = settings or get_settings()
+    store = approval_store or get_approval_store()
+    tools_called: list[str] = []
+
+    if payload.NewStateValue != "ALARM":
+        return CloudWatchAlertResponse(
+            alarm_name=payload.AlarmName,
+            state=payload.NewStateValue,
+            severity=payload.severity,
+            diagnosis=f"Alarm '{payload.AlarmName}' is in state {payload.NewStateValue}; no triage needed.",
+            abstained=False,
+            requires_human_approval=False,
+            tools_called=tools_called,
+        )
+
+    metrics_summary: dict | None = None
+    if payload.Trigger and payload.Trigger.Namespace and payload.Trigger.MetricName:
+        dims = {
+            d["name"]: d["value"]
+            for d in payload.Trigger.Dimensions
+            if "name" in d and "value" in d
+        }
+        try:
+            metrics_summary = dispatch_tool(
+                "get_cloudwatch_metrics",
+                {
+                    "namespace": payload.Trigger.Namespace,
+                    "metric_name": payload.Trigger.MetricName,
+                    "dimensions": dims,
+                    "minutes": 30,
+                    "stat": payload.Trigger.Statistic or "Average",
+                },
+                caller="cloudwatch-alert",
+                audit_path=audit_path,
+                approval_store=store,
+                cw_client=cw_client,
+            )
+            tools_called.append("get_cloudwatch_metrics")
+        except Exception as exc:
+            logger.warning("CloudWatch metric fetch skipped for %s: %s", payload.AlarmName, exc)
+
+    total_lines = 0
+    unique_clusters = 0
+    top_log_sample = ""
+    if payload.sample_logs:
+        total_lines, clusters = cluster_logs(payload.sample_logs)
+        unique_clusters = len(clusters)
+        if clusters:
+            top_log_sample = clusters[0].sample_line
+    elif payload.log_group_name:
+        try:
+            log_result = dispatch_tool(
+                "filter_cloudwatch_logs",
+                {
+                    "log_group_name": payload.log_group_name,
+                    "filter_pattern": "ERROR",
+                    "minutes": 30,
+                    "limit": 100,
+                },
+                caller="cloudwatch-alert",
+                audit_path=audit_path,
+                approval_store=store,
+                logs_client=logs_client,
+            )
+            tools_called.append("filter_cloudwatch_logs")
+            total_lines = int(log_result["total_lines"])
+            unique_clusters = int(log_result["unique_clusters"])
+            if log_result["clusters"]:
+                raw_sample = str(log_result["clusters"][0]["sample_line"])
+                top_log_sample = (
+                    raw_sample.replace("<untrusted_log_line>", "")
+                    .replace("</untrusted_log_line>", "")
+                    .strip()
+                )
+        except Exception as exc:
+            logger.warning("CloudWatch log fetch skipped for %s: %s", payload.AlarmName, exc)
+
+    query_parts = [
+        payload.AlarmName,
+        payload.AlarmDescription,
+        payload.NewStateReason,
+        top_log_sample,
+    ]
+    rag_query = " | ".join(part.strip() for part in query_parts if part and part.strip())
+    if len(rag_query) < 3:
+        rag_query = f"CloudWatch alarm {payload.AlarmName}"
+
+    rag_result = dispatch_tool(
+        "search_runbooks",
+        {
+            "query": rag_query[:2000],
+            "top_k": payload.top_k or 3,
+            "retrieval_mode": payload.retrieval_mode,
+        },
+        caller="cloudwatch-alert",
+        audit_path=audit_path,
+        approval_store=store,
+        search_fn=lambda q, top_k, retrieval_mode: answer_query(
+            q,
+            top_k=top_k,
+            retrieval_mode=retrieval_mode,
+            retriever=retriever,
+            settings=cfg,
+            llm_fn=llm_fn,
+        ),
+    )
+    tools_called.append("search_runbooks")
+
+    approval_id: str | None = None
+    if not rag_result["abstained"]:
+        proposal = dispatch_tool(
+            "propose_remediation",
+            {
+                "alarm_name": payload.AlarmName,
+                "action": f"Review and approve suggested remediation for '{payload.AlarmName}'",
+                "reason": str(rag_result["answer"])[:1900],
+                "severity": payload.severity,
+                "citations": list(rag_result["verified_citation_tags"]),
+            },
+            caller="cloudwatch-alert",
+            audit_path=audit_path,
+            approval_store=store,
+        )
+        tools_called.append("propose_remediation")
+        approval_id = str(proposal["approval_id"])
+
+    return CloudWatchAlertResponse(
+        alarm_name=payload.AlarmName,
+        state=payload.NewStateValue,
+        severity=payload.severity,
+        diagnosis=str(rag_result["answer"]),
+        abstained=bool(rag_result["abstained"]),
+        requires_human_approval=True,
+        approval_id=approval_id,
+        max_cosine_similarity=rag_result["max_cosine_similarity"],
+        metrics_summary=metrics_summary,
+        total_log_lines=total_lines,
+        unique_log_clusters=unique_clusters,
+        citations=[Citation(**c) for c in rag_result["citations"]],
+        verified_citation_tags=list(rag_result["verified_citation_tags"]),
+        invalid_citation_tags=list(rag_result["invalid_citation_tags"]),
+        tools_called=tools_called,
+    )
+
+
+@app.post("/alerts/cloudwatch", response_model=CloudWatchAlertResponse)
+def cloudwatch_alert(
+    payload: CloudWatchAlarmPayload,
+    x_alert_token: str | None = Header(default=None),
+) -> CloudWatchAlertResponse:
+    cfg = get_settings()
+    if cfg.alert_webhook_token:
+        provided = (x_alert_token or "").strip()
+        if not hmac.compare_digest(provided, cfg.alert_webhook_token):
+            raise HTTPException(status_code=401, detail="Invalid or missing X-Alert-Token header.")
+    try:
+        return process_cloudwatch_alert(payload, settings=cfg)
+    except Exception as exc:
+        logger.exception("Error handling /alerts/cloudwatch request")
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/approvals", response_model=list[ApprovalRecord])
+def list_approvals(status: str | None = None) -> list[ApprovalRecord]:
+    store = get_approval_store()
+    return [ApprovalRecord(**item) for item in store.list_all(status=status)]
+
+
+@app.post("/approvals/{approval_id}/decide", response_model=ApprovalRecord)
+def decide_approval(approval_id: str, body: ApprovalDecisionRequest) -> ApprovalRecord:
+    store = get_approval_store()
+    try:
+        updated = store.decide(
+            approval_id,
+            decision=body.decision,
+            reviewer=body.reviewer,
+            note=body.note,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    append_audit_log(
+        tool="human_approval_decision",
+        access_mode="write_gate",
+        args={"approval_id": approval_id, "decision": body.decision},
+        outcome=f"{body.decision} by {body.reviewer}",
+        caller=body.reviewer,
+    )
+    return ApprovalRecord(**updated)
+
+
+@app.get("/mcp/tools", response_model=list[MCPToolSummary])
+def list_mcp_tools() -> list[MCPToolSummary]:
+    return [
+        MCPToolSummary(
+            name=spec.name,
+            access_mode=spec.access_mode,
+            description=spec.description,
+        )
+        for spec in TOOL_SPECS.values()
+    ]

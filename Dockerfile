@@ -15,6 +15,8 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY app/ ./app/
+COPY mcp_server/ ./mcp_server/
+COPY eval/ ./eval/
 COPY static/ ./static/
 COPY data/sample_error_storm.log ./data/sample_error_storm.log
 

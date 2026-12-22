@@ -67,3 +67,72 @@ class TriageResponse(BaseModel):
     total_lines: int
     unique_clusters: int
     clusters: list[LogClusterResult] = Field(default_factory=list)
+
+
+# ---------- Phase 2: CloudWatch Alert Intake & Human-in-the-Loop Approvals ----------
+
+class CloudWatchTrigger(BaseModel):
+    Namespace: str | None = None
+    MetricName: str | None = None
+    Dimensions: list[dict[str, str]] = Field(default_factory=list)
+    Statistic: str | None = None
+    Threshold: float | None = None
+
+
+class CloudWatchAlarmPayload(BaseModel):
+    AlarmName: str = Field(..., min_length=1, max_length=256)
+    AlarmDescription: str = ""
+    NewStateValue: str = Field(default="ALARM", pattern="^(ALARM|OK|INSUFFICIENT_DATA)$")
+    NewStateReason: str = ""
+    Region: str = ""
+    Trigger: CloudWatchTrigger | None = None
+    # Optional fields for live log fetch or offline fault-injection testing
+    log_group_name: str | None = None
+    sample_logs: str | None = None
+    severity: str = Field(default="P2", pattern="^(P1|P2|P3|P4)$")
+    retrieval_mode: str = Field(default="hybrid", pattern="^(vector|hybrid)$")
+    top_k: int | None = Field(default=3, ge=1, le=10)
+
+
+class CloudWatchAlertResponse(BaseModel):
+    alarm_name: str
+    state: str
+    severity: str
+    diagnosis: str
+    abstained: bool
+    requires_human_approval: bool = True
+    approval_id: str | None = None
+    max_cosine_similarity: float | None = None
+    metrics_summary: dict | None = None
+    total_log_lines: int = 0
+    unique_log_clusters: int = 0
+    citations: list[Citation] = Field(default_factory=list)
+    verified_citation_tags: list[str] = Field(default_factory=list)
+    invalid_citation_tags: list[str] = Field(default_factory=list)
+    tools_called: list[str] = Field(default_factory=list)
+
+
+class ApprovalRecord(BaseModel):
+    approval_id: str
+    alarm_name: str
+    action: str
+    reason: str
+    severity: str
+    citations: list[str] = Field(default_factory=list)
+    status: str
+    created_at: str
+    decided_at: str | None = None
+    reviewer: str | None = None
+    note: str | None = None
+
+
+class ApprovalDecisionRequest(BaseModel):
+    decision: str = Field(..., pattern="^(APPROVED|REJECTED)$")
+    reviewer: str = Field(..., min_length=1, max_length=128)
+    note: str = Field(default="", max_length=1000)
+
+
+class MCPToolSummary(BaseModel):
+    name: str
+    access_mode: str
+    description: str

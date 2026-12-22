@@ -1,0 +1,142 @@
+[
+  {
+    "id": "fault_cpu_spike",
+    "fault_type": "CPU Spike",
+    "expected_runbook": "runbooks/ec2_high_cpu.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "prod-api-ec2-high-cpu",
+      "AlarmDescription": "EC2 CPUUtilization exceeded 85% for 5 consecutive minutes",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: CPUUtilization datapoint (94.2%) > 85.0",
+      "severity": "P2",
+      "Trigger": {
+        "Namespace": "AWS/EC2",
+        "MetricName": "CPUUtilization",
+        "Dimensions": [{"name": "InstanceId", "value": "i-0abc1234def567890"}],
+        "Statistic": "Average",
+        "Threshold": 85.0
+      },
+      "sample_logs": "2026-12-22T02:01:00Z WARN worker cpu=95% request_latency_ms=4200\n2026-12-22T02:01:05Z WARN worker cpu=96% request_latency_ms=4500\n2026-12-22T02:01:10Z ERROR CPUCreditBalance exhausted on t3.small i-0abc1234def567890"
+    }
+  },
+  {
+    "id": "fault_disk_full",
+    "fault_type": "Disk Full",
+    "expected_runbook": "runbooks/ec2_disk_full.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "prod-api-disk-full",
+      "AlarmDescription": "Root volume disk_used_percent exceeded 85%",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: disk_used_percent (97.4%) > 85.0",
+      "severity": "P2",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "disk_used_percent",
+        "Dimensions": [{"name": "path", "value": "/"}],
+        "Statistic": "Average",
+        "Threshold": 85.0
+      },
+      "sample_logs": "2026-12-22T02:10:00Z ERROR OSError: [Errno 28] No space left on device: '/var/log/app.log'\n2026-12-22T02:10:03Z ERROR docker failed to register layer: ENOSPC"
+    }
+  },
+  {
+    "id": "fault_oom_killed",
+    "fault_type": "OOM Kill",
+    "expected_runbook": "runbooks/ec2_oom_killed.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "prod-worker-oom-killed",
+      "AlarmDescription": "Container exited with exit code 137 OOMKilled",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "mem_used_percent reached 96.8%, kernel killed python process",
+      "severity": "P2",
+      "sample_logs": "2026-12-22T02:15:00Z ERROR kernel: Out of memory: Killed process 4812 (python)\n2026-12-22T02:15:01Z ERROR container api exited code=137 OOMKilled=true"
+    }
+  },
+  {
+    "id": "fault_bad_deploy",
+    "fault_type": "Bad Deploy",
+    "expected_runbook": "runbooks/bad_deploy_rollback.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "prod-api-bad-deploy",
+      "AlarmDescription": "HTTP 5xx spike and failing /health right after release v2.4.1 deploy",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "New deploy v2.4.1 failing readiness checks due to missing env var GEMINI_API_KEY",
+      "severity": "P1",
+      "sample_logs": "2026-12-22T02:20:00Z ERROR ModuleNotFoundError after deploy v2.4.1 rollback required\n2026-12-22T02:20:02Z ERROR KeyError: 'REQUIRED_CONFIG_KEY' during startup"
+    }
+  },
+  {
+    "id": "fault_db_conn_exhaustion",
+    "fault_type": "DB Connection Exhaustion",
+    "expected_runbook": "runbooks/rds_connection_exhaustion.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "prod-rds-max-connections",
+      "AlarmDescription": "DatabaseConnections exceeded 90% of max_connections",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: DatabaseConnections (195) > 170",
+      "severity": "P1",
+      "Trigger": {
+        "Namespace": "AWS/RDS",
+        "MetricName": "DatabaseConnections",
+        "Dimensions": [{"name": "DBInstanceIdentifier", "value": "prod-postgres"}],
+        "Statistic": "Maximum",
+        "Threshold": 170.0
+      },
+      "sample_logs": "2026-12-22T02:25:00Z ERROR OperationalError: FATAL: sorry, too many clients already\n2026-12-22T02:25:01Z ERROR sqlalchemy TimeoutError: QueuePool limit of size 10 overflow 20 reached"
+    }
+  },
+  {
+    "id": "fault_alb_5xx",
+    "fault_type": "ALB 5xx Spike",
+    "expected_runbook": "runbooks/alb_5xx_spike.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "prod-alb-5xx-spike",
+      "AlarmDescription": "HTTPCode_Target_5XX_Count and 502/504 errors spiked",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: HTTPCode_ELB_502_Count (48) > 10",
+      "severity": "P1",
+      "Trigger": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "HTTPCode_ELB_502_Count",
+        "Dimensions": [{"name": "LoadBalancer", "value": "app/prod-alb/123456"}],
+        "Statistic": "Sum",
+        "Threshold": 10.0
+      },
+      "sample_logs": "2026-12-22T02:30:00Z ERROR ALB returned 502 Bad Gateway upstream reset connection\n2026-12-22T02:30:04Z ERROR ALB returned 504 Gateway Timeout TargetResponseTime=60.1s"
+    }
+  },
+  {
+    "id": "fault_iam_nocreds",
+    "fault_type": "IAM NoCredentialsError",
+    "expected_runbook": "runbooks/iam_access_denied.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "prod-api-iam-access-denied",
+      "AlarmDescription": "Spike in AccessDenied and NoCredentialsError",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "botocore ClientError AccessDenied calling ssm:GetParameter",
+      "severity": "P2",
+      "sample_logs": "2026-12-22T02:35:00Z ERROR botocore.exceptions.NoCredentialsError: Unable to locate credentials\n2026-12-22T02:35:02Z ERROR ClientError: An error occurred (AccessDenied) when calling PutObject"
+    }
+  },
+  {
+    "id": "fault_uncovered_abstain",
+    "fault_type": "Uncovered Fault (Abstain Test)",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "office-espresso-machine-low-beans",
+      "AlarmDescription": "Kitchen IoT sensor reports arabica hopper empty",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Bean weight dropped below 50 grams",
+      "severity": "P4",
+      "sample_logs": "2026-12-22T02:40:00Z WARN espresso_boiler water_temp=93C beans_grams=12"
+    }
+  }
+]

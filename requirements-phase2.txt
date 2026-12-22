@@ -1,0 +1,4 @@
+# Optional Phase 2 dependencies (live AWS telemetry + standalone FastMCP server).
+# Core API, retrieval, and offline pytest suite continue to run with requirements.txt only.
+boto3>=1.35.0
+mcp>=1.2.0
