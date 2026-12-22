@@ -55,8 +55,16 @@ class Settings:
 
     # Phase 2 alert intake (optional shared secret checked via X-Alert-Token)
     alert_webhook_token: str = ""
+    # Shared secret checked via X-Approval-Token on the approval endpoints
+    approval_token: str = ""
+    # Local development only: lets protected endpoints run without a configured token
+    allow_unauthenticated: bool = False
+    # Upper bound on RAG/LLM lookups per POST /triage request
+    max_triage_clusters: int = 10
 
     def __post_init__(self) -> None:
+        if self.max_triage_clusters < 1:
+            raise ValueError("MAX_TRIAGE_CLUSTERS must be >= 1.")
         if self.chunk_max_tokens > MAX_SAFE_CHUNK_TOKENS:
             raise ValueError(
                 f"CHUNK_MAX_TOKENS={self.chunk_max_tokens} exceeds safe limit "
@@ -92,4 +100,7 @@ def get_settings() -> Settings:
         enable_reranker=_env_bool("ENABLE_RERANKER", False),
         reranker_model=os.getenv("RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L6-v2"),
         alert_webhook_token=os.getenv("ALERT_WEBHOOK_TOKEN", "").strip(),
+        approval_token=os.getenv("APPROVAL_TOKEN", "").strip(),
+        allow_unauthenticated=_env_bool("ALLOW_UNAUTHENTICATED", False),
+        max_triage_clusters=int(os.getenv("MAX_TRIAGE_CLUSTERS", "10")),
     )

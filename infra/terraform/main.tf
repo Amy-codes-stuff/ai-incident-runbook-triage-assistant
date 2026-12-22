@@ -64,6 +64,29 @@ resource "aws_iam_role_policy_attachment" "lambda_basic_logs" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
+# Alarms that still fail after Lambda's automatic retries are kept here for 14 days
+resource "aws_sqs_queue" "forwarder_dlq" {
+  name                      = "${var.project_name}-alarm-forwarder-dlq"
+  message_retention_seconds = 1209600
+  sqs_managed_sse_enabled   = true
+}
+
+resource "aws_iam_role_policy" "lambda_dlq_send" {
+  name = "${var.project_name}-forwarder-dlq-send"
+  role = aws_iam_role.lambda_forwarder.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "sqs:SendMessage"
+        Resource = aws_sqs_queue.forwarder_dlq.arn
+      }
+    ]
+  })
+}
+
 # 4. Package and deploy the stdlib-only Lambda forwarder
 data "archive_file" "forwarder_zip" {
   type        = "zip"
@@ -80,6 +103,13 @@ resource "aws_lambda_function" "forwarder" {
   source_code_hash = data.archive_file.forwarder_zip.output_base64sha256
   timeout          = 20
   memory_size      = 128
+
+  dead_letter_config {
+    target_arn = aws_sqs_queue.forwarder_dlq.arn
+  }
+
+  # Lambda validates DLQ permissions at creation time
+  depends_on = [aws_iam_role_policy.lambda_dlq_send]
 
   environment {
     variables = {

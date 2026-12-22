@@ -21,7 +21,7 @@ jobs:
       - name: Install lightweight offline test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install fastapi pydantic python-dotenv httpx pytest
+          grep -hE '^(fastapi|pydantic|python-dotenv|httpx|pytest|mcp)==' requirements.txt requirements-phase2.txt | xargs pip install
 
       - name: Run offline pytest suite
         run: pytest -v

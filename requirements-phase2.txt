@@ -1,4 +1,4 @@
-# Optional Phase 2 dependencies (live AWS telemetry + standalone FastMCP server).
-# Core API, retrieval, and offline pytest suite continue to run with requirements.txt only.
-boto3>=1.35.0
-mcp>=1.2.0
+# Optional Phase 2 dependencies (live AWS telemetry + standalone MCP server).
+# Installed in the Docker image. The offline pytest suite still runs without them.
+boto3==1.45.6
+mcp==2.4.0

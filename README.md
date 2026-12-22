@@ -14,16 +14,16 @@ A Python-first, measured **RAG & event-driven incident-triage API** over AWS tro
 3. **Lightweight Demo UI (`GET /`):** Single vanilla HTML/CSS/JS file (`static/index.html`) with **Ask Runbook** and **Triage Logs** tabs, while keeping Swagger UI at `/docs`.
 
 ### Phase 2 — Event-Driven CloudWatch Alerts + Read-Only MCP Server
-4. **CloudWatch Alert Intake (`POST /alerts/cloudwatch`):** Receives SNS → Lambda CloudWatch alarm payloads (optional `X-Alert-Token` HMAC check), skips `OK` state, pulls read-only metrics/logs, clusters errors, searches runbooks, and returns a cited diagnosis.
-5. **Least-Privilege MCP Server (`mcp_server/sre_tools.py`):** Exposes 4 typed tools (`GET /mcp/tools`, plus optional `FastMCP` server via `requirements-phase2.txt`):
+4. **CloudWatch Alert Intake (`POST /alerts/cloudwatch`):** Receives SNS → Lambda CloudWatch alarm payloads (requires `X-Alert-Token`), skips `OK` state, pulls read-only metrics/logs, clusters errors, searches runbooks, and returns a cited diagnosis. Metrics and the top 3 log clusters are given to the LLM as untrusted context, and repeated SNS messages are processed once.
+5. **Least-Privilege MCP Server (`mcp_server/sre_tools.py`):** Exposes 4 typed tools (`GET /mcp/tools`, plus optional standalone `MCPServer` via `requirements-phase2.txt`):
    - `search_runbooks` *(read-only)*
    - `get_cloudwatch_metrics` *(read-only: `cloudwatch:GetMetricData`)*
    - `filter_cloudwatch_logs` *(read-only: `logs:FilterLogEvents`)*
    - `propose_remediation` *(write-gate: queues pending approval only — never executes automatically)*
    - Includes Pydantic validation, closing-tag prompt-injection quarantine, and secret-redacting JSONL audit logging (`data/mcp_audit.jsonl`).
-6. **Human-in-the-Loop Approval Queue (`GET /approvals`, `POST /approvals/{id}/decide`):** Tracks proposed remediations (`PENDING_HUMAN_APPROVAL` → `APPROVED` / `REJECTED`). Uncovered alarms abstain without queuing an approval.
+6. **Human-in-the-Loop Approval Queue (`GET /approvals`, `POST /approvals/{id}/decide`):** Requires `X-Approval-Token`. Tracks proposed remediations (`PENDING_HUMAN_APPROVAL` → `APPROVED` / `REJECTED`). Uncovered alarms abstain without queuing an approval.
 7. **12 Self-Authored Markdown Runbooks (`data/raw/runbooks/`):** Covers EC2 CPU spike, disk full, OOM killed, SSH timeout, ALB 5xx spike, ALB unhealthy targets, bad deploy rollback, RDS connection exhaustion, RDS high latency, Docker crashloop, IAM `AccessDenied` / `NoCredentialsError`, and DNS/TLS cert expiry.
-8. **Lambda Forwarder & Terraform (`infra/`):** Stdlib-only `lambda_forwarder.py` + Terraform defining SNS topic, Lambda + permission, least-privilege read-only IAM policy, and an optional High-CPU CloudWatch alarm.
+8. **Lambda Forwarder & Terraform (`infra/`):** Stdlib-only `lambda_forwarder.py` + Terraform defining SNS topic, Lambda + permission, least-privilege read-only IAM policy, an SQS dead-letter queue for undelivered alarms, and an optional High-CPU CloudWatch alarm.
 
 See [`docs/phase2_blueprint.md`](docs/phase2_blueprint.md) for the full Phase 2 design blueprint.
 
@@ -62,16 +62,20 @@ flowchart LR
 ### Option A: Docker (Recommended on Windows & EC2 `t3.small`)
 
 ```powershell
-docker build -t triage-assistant:v2 .
+docker build -t triage-assistant:v3 .
 
 # 1. Ingest 6 AWS PDFs + 12 Markdown runbooks (84 pages -> 191 chunks)
 docker run --rm --memory="1.5g" -v "${PWD}\data:/app/data" --env-file .env `
   triage-assistant:v2 python -m app.ingest --strategy fixed --max-tokens 400 --overlap-tokens 60
 
 # 2. Run API + Demo UI
-docker run --rm --memory="1.5g" -p 8000:8000 -v "${PWD}\data:/app/data" --env-file .env `
+docker run --rm --memory="1.5g" -p 127.0.0.1:8000:8000 -v "${PWD}\data:/app/data" --env-file .env `
   triage-assistant:v2
 ```
+
+`127.0.0.1` keeps the API reachable only from your machine. Alert and approval endpoints return
+503 until `ALERT_WEBHOOK_TOKEN` and `APPROVAL_TOKEN` are set in `.env` (or `ALLOW_UNAUTHENTICATED=true`
+for local use only).
 
 - Demo UI: http://127.0.0.1:8000/
 - Interactive OpenAPI docs: http://127.0.0.1:8000/docs
@@ -84,9 +88,9 @@ docker run --rm --memory="1.5g" -p 8000:8000 -v "${PWD}\data:/app/data" --env-fi
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-# Optional for live AWS boto3 telemetry & standalone FastMCP server:
+# Optional for live AWS boto3 telemetry & standalone MCP server:
 pip install -r requirements-phase2.txt
 Copy-Item .env.example .env
 # Edit .env and set GEMINI_API_KEY
@@ -114,6 +118,31 @@ Copy-Item .env.example .env
 - **Cross-encoder reranking (`ms-marco-MiniLM-L6-v2`)** *lowered* MRR (`0.957` → `0.933`) while adding RAM/latency, so **`ENABLE_RERANKER=false`** stays the default.
 - Adding the **12 Markdown runbooks** improved **abstention accuracy from `0.956` → `0.978`** and halved **false abstains (`0.057` → `0.029`, 1/35)** while keeping **`1.000` Hit@3** and **`1.000` unanswerable recall**.
 
+### Unseen data check (read this before quoting the numbers above)
+
+The 0.70 threshold was chosen on the same 45 questions scored above, and those unanswerable questions
+are mostly far off topic. These sets were written before seeing any of their scores:
+
+**Questions** ([`eval/questions_heldout.json`](eval/questions_heldout.json), 20 answerable + 20 near-domain unanswerable):
+
+| Set | Hit@3 | MRR | Correctly refused | Wrongly refused |
+|---|---:|---:|---:|---:|
+| Tuned (45) | 1.000 | 0.952 | 10/10 | 1/35 |
+| **Held-out (40)** | **0.800** | **0.700** | **17/20** | **6/20** |
+
+**Alarms** ([`eval/fault_scenarios_blind.json`](eval/fault_scenarios_blind.json), 20 covered + 10 uncovered). Alarm matching
+was designed on [`eval/fault_scenarios_dev.json`](eval/fault_scenarios_dev.json); the blind set was frozen first and scored once
+([report](eval/results/phase2_fault_eval_blind.md)):
+
+| Blind alarms | Hit@1 | Hit@3 | MRR | Right runbook and not refused | Uncovered refused |
+|---|---:|---:|---:|---:|---:|
+| Before (raw alarm text) | 0.450 | 0.700 | 0.567 | 10/20 | 8/10 |
+| **After (`app/alarm_query.py`)** | **0.850** | **0.950** | **0.900** | **18/20** | **10/10** |
+
+Alarms are now phrased like the runbooks' own "Alarm Trigger" line, without CloudWatch's boilerplate reason text, and
+AWS services that no indexed document covers are refused outright. All sets here are small and self-written, so treat
+them as indicative.
+
 ### 2. Phase 2 Fault-Injection Retrieval Eval ([`eval/results/phase2_fault_eval.md`](eval/results/phase2_fault_eval.md))
 
 Run with `python -m eval.run_fault_eval` against [`eval/fault_scenarios.json`](eval/fault_scenarios.json):
@@ -121,7 +150,8 @@ Run with `python -m eval.run_fault_eval` against [`eval/fault_scenarios.json`](e
 - **1/1 uncovered fault (`office-espresso-machine-low-beans`):** **ABSTAIN** (`cos=0.6314 < 0.70`).
 
 ### 3. Live Runtime & Container Memory Check (CPU-only Docker, `--memory="1.5g"`)
-- **Offline `pytest -v`:** **26/26 passed** (17 Phase 1 + 9 Phase 2 tests).
+- **Offline `pytest -v`:** **68/68 passed**.
+- Live results below were measured on the v2 image.
 - **Live `POST /triage` (`data/sample_error_storm.log`):** `100` raw lines → **`4` unique clusters** (**96%** fewer RAG/LLM calls).
 - **Live `POST /alerts/cloudwatch` (`prod-rds-max-connections`):** Clustered `3` log lines → `2` clusters, ranked `runbooks/rds_connection_exhaustion.md` #1 (`cos=0.7889`), returned a grounded Gemini diagnosis with **1 verified citation** and **0 invalid citations**, and queued `approval_id` in `GET /approvals` (`PENDING_HUMAN_APPROVAL`).
 - **RAM usage (`docker stats`):** `77.8 MiB` idle → **`415.3 MiB / 1.5 GiB` (`27.03%`)** loaded, comfortably fitting AWS EC2 `t3.small` (2 GB RAM).
@@ -149,6 +179,6 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `pytest -v` on Python 3.12 for 
 
 ## Resume Bullets (Measured Numbers Only)
 
-- Built a Python/FastAPI **AI Incident & Runbook Triage Assistant** over 84 pages (`6` AWS PDFs + `12` self-authored Markdown runbooks, `191` chunks, `<= 400` tokens) using `BAAI/bge-small-en-v1.5`, ChromaDB, BM25 + RRF, and `google-genai` with prompt-injection delimiters and `[source, page]` citation validation; achieved **1.000 Hit@3**, **0.952 MRR**, **0.978 abstention accuracy**, and **1.000 unanswerable recall** on a 45-item eval set.
-- Extended the service into an event-driven **CloudWatch → SNS → Lambda → FastAPI** alert-triage pipeline with **Terraform** (least-privilege read-only IAM) and a **read-only MCP server** (4 typed tools, human-in-the-loop approval queue, secret-redacting JSONL audit log); hit **7/7 Hit@1 (`1.000` MRR)** and **1/1 uncovered-fault abstention** on fault-injection scenarios.
-- Cut redundant LLM calls by **96%** (`100` log lines → `4` clusters) via Python log normalization and fingerprinting; shipped with **26/26** offline `pytest` checks, GitHub Actions CI, and a CPU-only Docker container using **415 MiB RAM** (EC2 `t3.small`-ready).
+- Built a Python/FastAPI **AI Incident & Runbook Triage Assistant** over 84 pages (`6` AWS PDFs + `12` self-authored Markdown runbooks, `191` chunks, `<= 400` tokens) using `BAAI/bge-small-en-v1.5`, ChromaDB, BM25 + RRF, and `google-genai` with prompt-injection delimiters and `[source, page]` citation validation; measured **0.800 Hit@3** and **0.700 MRR** on a 40-item held-out set (1.000 / 0.952 on the 45-item development set).
+- Extended the service into an event-driven **CloudWatch → SNS → Lambda → FastAPI** alert-triage pipeline with **Terraform** (least-privilege read-only IAM) and a **read-only MCP server** (4 typed tools, human-in-the-loop approval queue, secret-redacting JSONL audit log), with idempotent alarm handling, retries, and a dead-letter queue; raised correct runbook matches on a blind 20-alarm set from **10/20 to 18/20** and refused **10/10** alarms from uncovered services.
+- Cut redundant LLM calls by **96%** (`100` log lines → `4` clusters) via Python log normalization and fingerprinting; shipped with **68** offline `pytest` checks, GitHub Actions CI, and a CPU-only Docker container using **415 MiB RAM** (EC2 `t3.small`-ready).

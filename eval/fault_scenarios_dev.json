@@ -1,0 +1,482 @@
+[
+  {
+    "id": "ho_cpu",
+    "fault_type": "CPU Spike",
+    "expected_runbook": "runbooks/ec2_high_cpu.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "checkout-node-3-hot",
+      "AlarmDescription": "Box is pegged and requests are crawling",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z WARN load average 31.2 on 2 cores",
+      "Trigger": {
+        "Namespace": "AWS/EC2",
+        "MetricName": "CPUUtilization",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "ho_disk",
+    "fault_type": "Disk Full",
+    "expected_runbook": "runbooks/ec2_disk_full.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "billing-host-storage",
+      "AlarmDescription": "Cannot write files any more",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR write failed: errno 28",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "disk_used_percent",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "ho_oom",
+    "fault_type": "OOM Kill",
+    "expected_runbook": "runbooks/ec2_oom_killed.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "report-worker-dies",
+      "AlarmDescription": "Worker vanishes during big exports",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR process terminated by signal 9, rss=1.9G",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "mem_used_percent",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "ho_deploy",
+    "fault_type": "Bad Deploy",
+    "expected_runbook": "runbooks/bad_deploy_rollback.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "storefront-errors-since-1405",
+      "AlarmDescription": "Errors began minutes after the new version went out",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR ImportError: cannot import name 'PriceV2' build=8841"
+    }
+  },
+  {
+    "id": "ho_dbconn",
+    "fault_type": "DB Connection Exhaustion",
+    "expected_runbook": "runbooks/rds_connection_exhaustion.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "orders-db-refusing-clients",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR remaining connection slots are reserved for superuser",
+      "Trigger": {
+        "Namespace": "AWS/RDS",
+        "MetricName": "DatabaseConnections",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "ho_dbslow",
+    "fault_type": "DB Slow Queries",
+    "expected_runbook": "runbooks/rds_high_latency.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "orders-db-sluggish",
+      "AlarmDescription": "Reads take seconds",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z WARN statement took 8123 ms: SELECT * FROM orders WHERE note LIKE",
+      "Trigger": {
+        "Namespace": "AWS/RDS",
+        "MetricName": "ReadLatency",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "ho_targets",
+    "fault_type": "Unhealthy Targets",
+    "expected_runbook": "runbooks/alb_unhealthy_targets.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "web-pool-shrinking",
+      "AlarmDescription": "Fewer servers are taking traffic",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z WARN probe /health got 500 from 10.0.1.12",
+      "Trigger": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "UnHealthyHostCount",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "ho_cert",
+    "fault_type": "Certificate Expiry",
+    "expected_runbook": "runbooks/dns_tls_cert_expiry.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "shop-domain-padlock",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR handshake failure: certificate has expired",
+      "Trigger": {
+        "Namespace": "AWS/CertificateManager",
+        "MetricName": "DaysToExpiry",
+        "Dimensions": [],
+        "Statistic": "MINIMUM"
+      }
+    }
+  },
+  {
+    "id": "ho_u_lambda",
+    "fault_type": "Uncovered: Lambda throttling",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "thumbnailer-throttled",
+      "AlarmDescription": "Function hit its concurrency limit",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR Rate Exceeded. TooManyRequestsException",
+      "Trigger": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Throttles",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "ho_u_dynamo",
+    "fault_type": "Uncovered: DynamoDB throttling",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "cart-table-throttle",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR ProvisionedThroughputExceededException on table carts",
+      "Trigger": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ThrottledRequests",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "ho_u_kinesis",
+    "fault_type": "Uncovered: Kinesis lag",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "clickstream-behind",
+      "AlarmDescription": "Consumer is hours behind",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z WARN shard shardId-000 iterator age 7200000",
+      "Trigger": {
+        "Namespace": "AWS/Kinesis",
+        "MetricName": "GetRecords.IteratorAgeMilliseconds",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "ho_u_redis",
+    "fault_type": "Uncovered: Redis evictions",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "session-cache-evicting",
+      "AlarmDescription": "Keys are disappearing from the cache",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z WARN OOM command not allowed when used memory > 'maxmemory'",
+      "Trigger": {
+        "Namespace": "AWS/ElastiCache",
+        "MetricName": "Evictions",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "ho_u_sqs",
+    "fault_type": "Uncovered: Queue backlog",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "email-queue-backlog",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z WARN 48210 messages waiting",
+      "Trigger": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateAgeOfOldestMessage",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "ho_u_hvac",
+    "fault_type": "Uncovered: Building sensor",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "server-room-humidity",
+      "AlarmDescription": "Humidity sensor above limit",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints were greater than the threshold.",
+      "sample_logs": "2026-12-22T03:00:00Z WARN humidity=78%",
+      "Trigger": {
+        "Namespace": "Custom/Building",
+        "MetricName": "Humidity",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "dv_ssh",
+    "fault_type": "SSH unreachable",
+    "expected_runbook": "runbooks/ec2_ssh_timeout.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "bastion-unreachable",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 2 out of the last 2 datapoints [1.0 (22/12/26 02:58:00), 1.0 (22/12/26 02:57:00)] were greater than the threshold (0.0) (minimum 2 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/EC2",
+        "MetricName": "StatusCheckFailed",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR ssh connect 10.0.4.7:22 timed out"
+    }
+  },
+  {
+    "id": "dv_iam",
+    "fault_type": "IAM denied",
+    "expected_runbook": "runbooks/iam_access_denied.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "unauthorized-api-calls",
+      "AlarmDescription": "CloudTrail metric filter",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 1 out of the last 1 datapoints [14.0 (22/12/26 02:58:00), 14.0 (22/12/26 02:57:00)] were greater than the threshold (5.0) (minimum 1 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "CloudTrailMetrics",
+        "MetricName": "UnauthorizedAttemptCount",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR AccessDeniedException: not authorized to perform s3:PutObject"
+    }
+  },
+  {
+    "id": "dv_loop",
+    "fault_type": "Container restarts",
+    "expected_runbook": "runbooks/docker_container_crashloop.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "api-container-restarts",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [9.0 (22/12/26 02:58:00), 9.0 (22/12/26 02:57:00)] were greater than the threshold (3.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "Custom/Docker",
+        "MetricName": "RestartCount",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR container api exited with code 1, restarting"
+    }
+  },
+  {
+    "id": "dv_5xx",
+    "fault_type": "ALB 5xx",
+    "expected_runbook": "runbooks/alb_5xx_spike.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "frontend-5xx",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [212.0 (22/12/26 02:58:00), 212.0 (22/12/26 02:57:00)] were greater than the threshold (25.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "HTTPCode_ELB_5XX_Count",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "dv_cpu2",
+    "fault_type": "CPU",
+    "expected_runbook": "runbooks/ec2_high_cpu.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "asg-web-cpu-gt-80",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [91.4 (22/12/26 02:58:00), 91.4 (22/12/26 02:57:00)] were greater than the threshold (80.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/EC2",
+        "MetricName": "CPUUtilization",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "dv_disk2",
+    "fault_type": "Disk",
+    "expected_runbook": "runbooks/ec2_disk_full.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "ci-runner-disk",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 1 out of the last 1 datapoints [96.1 (22/12/26 02:58:00), 96.1 (22/12/26 02:57:00)] were greater than the threshold (90.0) (minimum 1 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "disk_used_percent",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "dv_mem2",
+    "fault_type": "Memory",
+    "expected_runbook": "runbooks/ec2_oom_killed.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "ml-worker-mem",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [97.3 (22/12/26 02:58:00), 97.3 (22/12/26 02:57:00)] were greater than the threshold (92.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "mem_used_percent",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "dv_conn2",
+    "fault_type": "DB connections",
+    "expected_runbook": "runbooks/rds_connection_exhaustion.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "rds-connections-high",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [184.0 (22/12/26 02:58:00), 184.0 (22/12/26 02:57:00)] were greater than the threshold (160.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/RDS",
+        "MetricName": "DatabaseConnections",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "dv_u_ecs",
+    "fault_type": "Uncovered: SNS delivery",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "sms-delivery-failing",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [31.0 (22/12/26 02:58:00), 31.0 (22/12/26 02:57:00)] were greater than the threshold (5.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/SNS",
+        "MetricName": "NumberOfNotificationsFailed",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "dv_u_cf",
+    "fault_type": "Uncovered: Step Functions",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "order-workflow-failures",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [7.0 (22/12/26 02:58:00), 7.0 (22/12/26 02:57:00)] were greater than the threshold (0.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/States",
+        "MetricName": "ExecutionsFailed",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR States.TaskFailed in ChargeCard"
+    }
+  },
+  {
+    "id": "dv_u_glue",
+    "fault_type": "Uncovered: Glue job",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "nightly-etl-failed",
+      "AlarmDescription": "ETL job did not finish",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 1 out of the last 1 datapoints [4.0 (22/12/26 02:58:00), 4.0 (22/12/26 02:57:00)] were greater than the threshold (0.0) (minimum 1 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "Glue",
+        "MetricName": "glue.driver.aggregate.numFailedTasks",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "dv_u_bill",
+    "fault_type": "Uncovered: Billing",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "monthly-bill-over-50-usd",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 1 out of the last 1 datapoints [61.2 (22/12/26 02:58:00), 61.2 (22/12/26 02:57:00)] were greater than the threshold (50.0) (minimum 1 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/Billing",
+        "MetricName": "EstimatedCharges",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  }
+]

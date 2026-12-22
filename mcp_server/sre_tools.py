@@ -6,7 +6,7 @@ Design goals:
 - Every tool call is validated with Pydantic, outputs are quarantined against
   prompt injection, and calls are appended to a structured JSONL audit log.
 - Works offline without the `mcp` SDK via `dispatch_tool()`, and exposes a real
-  `FastMCP` server via `build_fastmcp_server()` when `mcp` is installed.
+  `MCPServer` via `build_mcp_server()` when `mcp` is installed.
 """
 
 from __future__ import annotations
@@ -23,31 +23,16 @@ from pydantic import BaseModel, Field
 
 from app.aws_tools import filter_cloudwatch_logs, get_cloudwatch_metrics
 from app.config import PROJECT_ROOT
+from app.redaction import redact_secrets
 from app.triage import cluster_logs
 
 DEFAULT_AUDIT_LOG = PROJECT_ROOT / "data" / "mcp_audit.jsonl"
 DEFAULT_APPROVAL_STORE = PROJECT_ROOT / "data" / "pending_approvals.jsonl"
 
-_SECRET_REDACTION_RE = re.compile(
-    r"(?i)(api[_-]?key|token|secret|password|authorization)\s*[:=]\s*['\"]?[^\s,'\"]+"
-)
-
-
-def _redact_secrets(value: Any) -> Any:
-    """Best-effort redaction before writing arguments to the audit log."""
-    if isinstance(value, str):
-        return _SECRET_REDACTION_RE.sub(lambda m: f"{m.group(1)}=<REDACTED>", value)
-    if isinstance(value, dict):
-        return {k: ("<REDACTED>" if re.search(r"(?i)(key|secret|token|password)", str(k)) else _redact_secrets(v)) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_redact_secrets(item) for item in value]
-    return value
-
-
 def quarantine_tool_output(tag: str, text: str) -> str:
     """Escape closing delimiter tags and wrap untrusted tool text."""
     safe_tag = re.sub(r"[^a-zA-Z0-9_]", "_", tag)
-    escaped = text.replace(f"</{safe_tag}>", f"<\\/{safe_tag}>")
+    escaped = re.sub(rf"(?i)<\s*/\s*{safe_tag}\s*>", lambda _: f"<\\/{safe_tag}>", text)
     return f"<{safe_tag}>\n{escaped}\n</{safe_tag}>"
 
 
@@ -67,7 +52,7 @@ def append_audit_log(
         "caller": caller,
         "tool": tool,
         "access_mode": access_mode,
-        "args": _redact_secrets(args),
+        "args": redact_secrets(args),
         "outcome": outcome,
     }
     with target.open("a", encoding="utf-8") as fh:
@@ -104,6 +89,7 @@ class ProposeRemediationArgs(BaseModel):
     reason: str = Field(..., min_length=3, max_length=2000)
     severity: str = Field(default="P2", pattern="^(P1|P2|P3|P4)$")
     citations: list[str] = Field(default_factory=list)
+    message_id: str | None = Field(default=None, max_length=128)
 
 
 # ---------- Human-in-the-Loop Approval Store ----------
@@ -145,6 +131,7 @@ class ApprovalStore:
         reason: str,
         severity: str = "P2",
         citations: list[str] | None = None,
+        message_id: str | None = None,
     ) -> dict[str, Any]:
         approval_id = str(uuid.uuid4())[:8]
         entry: dict[str, Any] = {
@@ -159,6 +146,7 @@ class ApprovalStore:
             "decided_at": None,
             "reviewer": None,
             "note": None,
+            "message_id": message_id,
         }
         self._items[approval_id] = entry
         self._persist(entry)
@@ -167,6 +155,12 @@ class ApprovalStore:
     def get(self, approval_id: str) -> dict[str, Any] | None:
         entry = self._items.get(approval_id)
         return dict(entry) if entry is not None else None
+
+    def find_by_message_id(self, message_id: str) -> dict[str, Any] | None:
+        for entry in list(self._items.values()):
+            if entry.get("message_id") == message_id:
+                return dict(entry)
+        return None
 
     def list_all(self, status: str | None = None) -> list[dict[str, Any]]:
         items = list(self._items.values())
@@ -342,6 +336,7 @@ def dispatch_tool(
                 reason=parsed.reason,
                 severity=parsed.severity,
                 citations=parsed.citations,
+                message_id=parsed.message_id,
             )
             result = entry
             outcome = f"queued approval_id={entry['approval_id']}"
@@ -371,20 +366,20 @@ def dispatch_tool(
         raise
 
 
-def build_fastmcp_server():
-    """Create a live FastMCP server exposing the 4 registered SRE tools.
+def build_mcp_server():
+    """Create a live MCP server exposing the 4 registered SRE tools.
 
     Requires the optional `mcp` SDK (`pip install -r requirements-phase2.txt`).
     """
     try:
-        from mcp.server.fastmcp import FastMCP  # type: ignore[import-not-found]
+        from mcp.server.mcpserver import MCPServer  # type: ignore[import-not-found]
     except ImportError as exc:
         raise RuntimeError(
-            "The `mcp` SDK is not installed. Run `pip install -r requirements-phase2.txt` "
-            "to launch the standalone FastMCP server."
+            "The `mcp` SDK (2.x) is not installed. Run `pip install -r requirements-phase2.txt` "
+            "to launch the standalone MCP server."
         ) from exc
 
-    server = FastMCP("sre-triage-tools")
+    server = MCPServer("sre-triage-tools")
 
     @server.tool()
     def search_runbooks(query: str, top_k: int = 3, retrieval_mode: str = "hybrid") -> dict:
@@ -460,4 +455,4 @@ def build_fastmcp_server():
 
 
 if __name__ == "__main__":
-    build_fastmcp_server().run()
+    build_mcp_server().run()

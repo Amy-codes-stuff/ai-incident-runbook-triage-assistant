@@ -1,0 +1,421 @@
+{
+  "description": "Held-out set. Written before any scores were seen and never used to choose ABSTENTION_THRESHOLD. Unanswerable items are mostly near-domain (other AWS services, other infrastructure).",
+  "questions": [
+    {
+      "id": "h01",
+      "category": "question",
+      "query": "My terminal says the remote host identification changed after I moved an Elastic IP to a new server. How do I clear it?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 9
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "category": "question",
+      "query": "PuTTY drops my session with 'Server unexpectedly closed network connection' when I leave it idle",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 10
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "category": "question",
+      "query": "I can only reach my server over IPv6. What has to be in place for a shell login to work?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "category": "question",
+      "query": "I lost the .pem file for a running Linux box. Is there a way to get back in?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 7
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 11
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 12
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 13
+        },
+        {
+          "source": "ec2-ssh-troubleshooting.pdf",
+          "page": 14
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "category": "question",
+      "query": "What does status 460 in my load balancer access log tell me about the client?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "category": "question",
+      "query": "The load balancer rejects requests with 463. What is wrong with the forwarded header?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "category": "question",
+      "query": "Our load balancer answers 405 to one particular HTTP verb. Which one and why?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "category": "question",
+      "query": "My ACM cert has been stuck in pending validation for a day",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "alb-http-errors.pdf",
+          "page": 11
+        },
+        {
+          "source": "runbooks/dns_tls_cert_expiry.md",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "category": "question",
+      "query": "Another account's user can't publish to our SNS topic even though their own policy allows it",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "category": "question",
+      "query": "Which policy do I edit when sts:AssumeRole is refused?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "iam-access-denied.pdf",
+          "page": 8
+        },
+        {
+          "source": "runbooks/iam_access_denied.md",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "category": "question",
+      "query": "Deleting a specific version of a file in a bucket gives 403 but a normal delete works",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 15
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "category": "question",
+      "query": "A partner account reaches our bucket through an access point and gets forbidden",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 17
+        },
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 16
+        }
+      ]
+    },
+    {
+      "id": "h13",
+      "category": "question",
+      "query": "Can a bucket ACL be used to reject someone's request?",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "s3-access-denied.pdf",
+          "page": 12
+        }
+      ]
+    },
+    {
+      "id": "h14",
+      "category": "question",
+      "query": "Gateway creation says the subnet has no free addresses left",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "id": "h15",
+      "category": "question",
+      "query": "Machines in the private subnet have no internet although the gateway shows Available",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 5
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "id": "h16",
+      "category": "question",
+      "query": "Only some TCP connections to one vendor time out when they go through the NAT",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 6
+        },
+        {
+          "source": "vpc-nat-troubleshooting.pdf",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "id": "h17",
+      "category": "question",
+      "query": "Postgres keeps refusing new sessions because all slots are taken",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "runbooks/rds_connection_exhaustion.md",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "h18",
+      "category": "question",
+      "query": "Queries got slow after yesterday's migration even though the app servers are idle",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "runbooks/rds_high_latency.md",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "h19",
+      "category": "question",
+      "query": "My container starts, dies and starts again every few seconds",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "runbooks/docker_container_crashloop.md",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "h20",
+      "category": "question",
+      "query": "Browsers started warning that our site's certificate is out of date this morning",
+      "answerable": true,
+      "expected_refs": [
+        {
+          "source": "runbooks/dns_tls_cert_expiry.md",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "id": "hu01",
+      "category": "unanswerable",
+      "query": "How do I reduce cold start time for a Java AWS Lambda function?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu02",
+      "category": "unanswerable",
+      "query": "Why is my DynamoDB table throwing ProvisionedThroughputExceededException?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu03",
+      "category": "unanswerable",
+      "query": "My EKS pods are stuck in Pending because no nodes match the affinity rules",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu04",
+      "category": "unanswerable",
+      "query": "How do I move messages out of an SQS dead-letter queue back to the source queue?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu05",
+      "category": "unanswerable",
+      "query": "CloudFormation stack is stuck in UPDATE_ROLLBACK_FAILED. How do I recover it?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu06",
+      "category": "unanswerable",
+      "query": "How do I set up cross-region replication for an Aurora global database?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu07",
+      "category": "unanswerable",
+      "query": "ElastiCache Redis is evicting keys. Which maxmemory policy should I pick?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu08",
+      "category": "unanswerable",
+      "query": "Kinesis consumer iterator age keeps growing",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu09",
+      "category": "unanswerable",
+      "query": "How do I create a CloudFront invalidation for a single path?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu10",
+      "category": "unanswerable",
+      "query": "Step Functions execution failed with States.DataLimitExceeded",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu11",
+      "category": "unanswerable",
+      "query": "How do I configure an Azure Load Balancer health probe?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu12",
+      "category": "unanswerable",
+      "query": "Google Cloud Storage returns 403 for a service account",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu13",
+      "category": "unanswerable",
+      "query": "RabbitMQ queue has unacked messages piling up",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu14",
+      "category": "unanswerable",
+      "query": "Kafka consumer group is rebalancing constantly",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu15",
+      "category": "unanswerable",
+      "query": "How do I rotate a KMS customer managed key every 90 days?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu16",
+      "category": "unanswerable",
+      "query": "Elasticsearch cluster status is red with unassigned shards",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu17",
+      "category": "unanswerable",
+      "query": "How do I fix git merge conflicts in package-lock.json?",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu18",
+      "category": "unanswerable",
+      "query": "MongoDB replica set has no primary after an election",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu19",
+      "category": "unanswerable",
+      "query": "Nginx says worker_connections are not enough",
+      "answerable": false,
+      "expected_refs": []
+    },
+    {
+      "id": "hu20",
+      "category": "unanswerable",
+      "query": "What instance type should I choose for training a large language model?",
+      "answerable": false,
+      "expected_refs": []
+    }
+  ]
+}

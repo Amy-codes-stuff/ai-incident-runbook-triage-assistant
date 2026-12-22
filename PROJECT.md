@@ -18,7 +18,8 @@ A Python-first, measured RAG & incident-triage API over AWS troubleshooting docu
 
 ## Hard Scope Exclusions
 - No React, Next.js, npm, Streamlit, or Gradio.
-- No LangChain, LlamaIndex, Kubernetes, Terraform, Lambda, DynamoDB, or Slack/Discord bots.
+- No LangChain, LlamaIndex, Kubernetes, DynamoDB, or Slack/Discord bots.
+- Terraform and Lambda are used only for the alarm forwarder in `infra/`.
 - Keep all RAG, chunking, retrieval, and clustering logic in plain, transparent Python.
 
 ## Critical Guardrails

@@ -9,10 +9,10 @@ WORKDIR /app
 
 # Install CPU-only PyTorch FIRST so CUDA wheels are never pulled
 RUN pip install --upgrade pip && \
-    pip install torch --index-url https://download.pytorch.org/whl/cpu
+    pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt requirements-phase2.txt ./
+RUN pip install -r requirements.txt -r requirements-phase2.txt
 
 COPY app/ ./app/
 COPY mcp_server/ ./mcp_server/

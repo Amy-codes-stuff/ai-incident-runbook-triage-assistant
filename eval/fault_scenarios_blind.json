@@ -1,0 +1,536 @@
+[
+  {
+    "id": "bl_cpu1",
+    "fault_type": "CPU",
+    "expected_runbook": "runbooks/ec2_high_cpu.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "payments-api-cpu",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [97.8 (22/12/26 02:58:00), 97.8 (22/12/26 02:57:00)] were greater than the threshold (85.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/EC2",
+        "MetricName": "CPUUtilization",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_cpu2",
+    "fault_type": "CPU credits",
+    "expected_runbook": "runbooks/ec2_high_cpu.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "t3-credits-running-out",
+      "AlarmDescription": "Burst credits nearly gone",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [2.1 (22/12/26 02:58:00), 2.1 (22/12/26 02:57:00)] were less than or equal to the threshold (10.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/EC2",
+        "MetricName": "CPUCreditBalance",
+        "Dimensions": [],
+        "Statistic": "MINIMUM"
+      }
+    }
+  },
+  {
+    "id": "bl_disk1",
+    "fault_type": "Disk",
+    "expected_runbook": "runbooks/ec2_disk_full.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "jenkins-root-volume",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 1 out of the last 1 datapoints [98.9 (22/12/26 02:58:00), 98.9 (22/12/26 02:57:00)] were greater than the threshold (90.0) (minimum 1 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "disk_used_percent",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR java.io.IOException: No space left on device"
+    }
+  },
+  {
+    "id": "bl_disk2",
+    "fault_type": "Disk",
+    "expected_runbook": "runbooks/ec2_disk_full.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "log-host-storage-warning",
+      "AlarmDescription": "Old logs are not being cleaned up",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [91.0 (22/12/26 02:58:00), 91.0 (22/12/26 02:57:00)] were greater than the threshold (85.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "disk_used_percent",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_oom1",
+    "fault_type": "Memory",
+    "expected_runbook": "runbooks/ec2_oom_killed.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "image-resizer-memory",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [99.1 (22/12/26 02:58:00), 99.1 (22/12/26 02:57:00)] were greater than the threshold (90.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "mem_used_percent",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR Killed process 2231 (node) total-vm:4120432kB"
+    }
+  },
+  {
+    "id": "bl_oom2",
+    "fault_type": "Memory",
+    "expected_runbook": "runbooks/ec2_oom_killed.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "batch-host-ram",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [95.5 (22/12/26 02:58:00), 95.5 (22/12/26 02:57:00)] were greater than the threshold (90.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "CWAgent",
+        "MetricName": "mem_used_percent",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_ssh1",
+    "fault_type": "SSH unreachable",
+    "expected_runbook": "runbooks/ec2_ssh_timeout.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "jump-host-down",
+      "AlarmDescription": "Nobody on the team can log in",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 2 out of the last 2 datapoints [1.0 (22/12/26 02:58:00), 1.0 (22/12/26 02:57:00)] were greater than the threshold (0.0) (minimum 2 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/EC2",
+        "MetricName": "StatusCheckFailed_Instance",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR kex_exchange_identification: Connection closed by remote host port 22"
+    }
+  },
+  {
+    "id": "bl_5xx1",
+    "fault_type": "ALB 5xx",
+    "expected_runbook": "runbooks/alb_5xx_spike.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "public-site-errors",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [88.0 (22/12/26 02:58:00), 88.0 (22/12/26 02:57:00)] were greater than the threshold (20.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "HTTPCode_Target_5XX_Count",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "bl_5xx2",
+    "fault_type": "ALB 5xx",
+    "expected_runbook": "runbooks/alb_5xx_spike.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "checkout-gateway-timeouts",
+      "AlarmDescription": "Customers see an error page at checkout",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [45.0 (22/12/26 02:58:00), 45.0 (22/12/26 02:57:00)] were greater than the threshold (10.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "HTTPCode_ELB_504_Count",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR upstream timed out after 60s path=/checkout"
+    }
+  },
+  {
+    "id": "bl_tgt1",
+    "fault_type": "Unhealthy targets",
+    "expected_runbook": "runbooks/alb_unhealthy_targets.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "api-tg-unhealthy",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [2.0 (22/12/26 02:58:00), 2.0 (22/12/26 02:57:00)] were greater than the threshold (0.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "UnHealthyHostCount",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_tgt2",
+    "fault_type": "Unhealthy targets",
+    "expected_runbook": "runbooks/alb_unhealthy_targets.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "search-capacity-low",
+      "AlarmDescription": "Not enough instances in service",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [1.0 (22/12/26 02:58:00), 1.0 (22/12/26 02:57:00)] were less than or equal to the threshold (1.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "HealthyHostCount",
+        "Dimensions": [],
+        "Statistic": "MINIMUM"
+      }
+    }
+  },
+  {
+    "id": "bl_dep1",
+    "fault_type": "Bad deploy",
+    "expected_runbook": "runbooks/bad_deploy_rollback.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "api-broken-after-release",
+      "AlarmDescription": "Started right after today's rollout",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Composite alarm: post-release-errors is in ALARM",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR TypeError: undefined is not a function release=2026.12.22-1"
+    }
+  },
+  {
+    "id": "bl_dep2",
+    "fault_type": "Bad deploy",
+    "expected_runbook": "runbooks/bad_deploy_rollback.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "canary-failing-v512",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [0.34 (22/12/26 02:58:00), 0.34 (22/12/26 02:57:00)] were greater than the threshold (0.05) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "Custom/Deploy",
+        "MetricName": "CanaryErrorRate",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR startup failed: missing setting STRIPE_URL version=5.1.2"
+    }
+  },
+  {
+    "id": "bl_conn1",
+    "fault_type": "DB connections",
+    "expected_runbook": "runbooks/rds_connection_exhaustion.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "users-db-conn-count",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [99.0 (22/12/26 02:58:00), 99.0 (22/12/26 02:57:00)] were greater than the threshold (90.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/RDS",
+        "MetricName": "DatabaseConnections",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "bl_conn2",
+    "fault_type": "DB connections",
+    "expected_runbook": "runbooks/rds_connection_exhaustion.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "inventory-api-db-errors",
+      "AlarmDescription": "App cannot open new database sessions",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Metric filter matched",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR psycopg2.OperationalError: FATAL: too many connections for role inventory"
+    }
+  },
+  {
+    "id": "bl_lat1",
+    "fault_type": "DB latency",
+    "expected_runbook": "runbooks/rds_high_latency.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "users-db-write-slow",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [0.82 (22/12/26 02:58:00), 0.82 (22/12/26 02:57:00)] were greater than the threshold (0.1) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/RDS",
+        "MetricName": "WriteLatency",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_lat2",
+    "fault_type": "DB latency",
+    "expected_runbook": "runbooks/rds_high_latency.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "reporting-db-burst",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [4.0 (22/12/26 02:58:00), 4.0 (22/12/26 02:57:00)] were less than or equal to the threshold (20.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/RDS",
+        "MetricName": "BurstBalance",
+        "Dimensions": [],
+        "Statistic": "MINIMUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z WARN slow query 14.2s seq scan on events"
+    }
+  },
+  {
+    "id": "bl_loop1",
+    "fault_type": "Container restarts",
+    "expected_runbook": "runbooks/docker_container_crashloop.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "notifier-flapping",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [12.0 (22/12/26 02:58:00), 12.0 (22/12/26 02:57:00)] were greater than the threshold (3.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "Custom/Docker",
+        "MetricName": "ContainerRestarts",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR exec /entrypoint.sh: permission denied, exit 126"
+    }
+  },
+  {
+    "id": "bl_iam1",
+    "fault_type": "IAM denied",
+    "expected_runbook": "runbooks/iam_access_denied.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "backup-job-forbidden",
+      "AlarmDescription": "Nightly backup cannot write its bucket",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Metric filter matched",
+      "sample_logs": "2026-12-22T03:00:00Z ERROR botocore ClientError (AccessDenied) when calling the PutObject operation"
+    }
+  },
+  {
+    "id": "bl_cert1",
+    "fault_type": "Certificate",
+    "expected_runbook": "runbooks/dns_tls_cert_expiry.md",
+    "should_abstain": false,
+    "alarm": {
+      "AlarmName": "api-cert-14-days",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 1 out of the last 1 datapoints [9.0 (22/12/26 02:58:00), 9.0 (22/12/26 02:57:00)] were less than or equal to the threshold (14.0) (minimum 1 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/CertificateManager",
+        "MetricName": "DaysToExpiry",
+        "Dimensions": [],
+        "Statistic": "MINIMUM"
+      }
+    }
+  },
+  {
+    "id": "bl_u_lambda",
+    "fault_type": "Uncovered: Lambda errors",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "resize-fn-errors",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [19.0 (22/12/26 02:58:00), 19.0 (22/12/26 02:57:00)] were greater than the threshold (5.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z ERROR Task timed out after 3.00 seconds"
+    }
+  },
+  {
+    "id": "bl_u_sqs",
+    "fault_type": "Uncovered: SQS backlog",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "invoice-queue-depth",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [12000.0 (22/12/26 02:58:00), 12000.0 (22/12/26 02:57:00)] were greater than the threshold (1000.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_u_ddb",
+    "fault_type": "Uncovered: DynamoDB",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "profile-table-errors",
+      "AlarmDescription": "Reads are being throttled",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [340.0 (22/12/26 02:58:00), 340.0 (22/12/26 02:57:00)] were greater than the threshold (10.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/DynamoDB",
+        "MetricName": "ReadThrottleEvents",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "bl_u_redis",
+    "fault_type": "Uncovered: Redis",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "rate-limit-cache-memory",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [98.0 (22/12/26 02:58:00), 98.0 (22/12/26 02:57:00)] were greater than the threshold (90.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ElastiCache",
+        "MetricName": "DatabaseMemoryUsagePercentage",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_u_kafka",
+    "fault_type": "Uncovered: Kafka",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "events-consumer-lag",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [880000.0 (22/12/26 02:58:00), 880000.0 (22/12/26 02:57:00)] were greater than the threshold (50000.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/Kafka",
+        "MetricName": "MaxOffsetLag",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      },
+      "sample_logs": "2026-12-22T03:00:00Z WARN group billing rebalancing"
+    }
+  },
+  {
+    "id": "bl_u_cfront",
+    "fault_type": "Uncovered: CloudFront",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "cdn-cache-hit-low",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [41.0 (22/12/26 02:58:00), 41.0 (22/12/26 02:57:00)] were less than or equal to the threshold (70.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/CloudFront",
+        "MetricName": "CacheHitRate",
+        "Dimensions": [],
+        "Statistic": "AVERAGE"
+      }
+    }
+  },
+  {
+    "id": "bl_u_apigw",
+    "fault_type": "Uncovered: API Gateway",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "partner-api-4xx",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [510.0 (22/12/26 02:58:00), 510.0 (22/12/26 02:57:00)] were greater than the threshold (100.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ApiGateway",
+        "MetricName": "4XXError",
+        "Dimensions": [],
+        "Statistic": "SUM"
+      }
+    }
+  },
+  {
+    "id": "bl_u_es",
+    "fault_type": "Uncovered: OpenSearch",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "search-cluster-red",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 1 out of the last 1 datapoints [1.0 (22/12/26 02:58:00), 1.0 (22/12/26 02:57:00)] were greater than the threshold (0.0) (minimum 1 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/ES",
+        "MetricName": "ClusterStatus.red",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "bl_u_fire",
+    "fault_type": "Uncovered: Firehose",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "audit-stream-delivery",
+      "AlarmDescription": null,
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [4100.0 (22/12/26 02:58:00), 4100.0 (22/12/26 02:57:00)] were greater than the threshold (900.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "AWS/Firehose",
+        "MetricName": "DeliveryToS3.DataFreshness",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  },
+  {
+    "id": "bl_u_iot",
+    "fault_type": "Uncovered: Freezer sensor",
+    "expected_runbook": null,
+    "should_abstain": true,
+    "alarm": {
+      "AlarmName": "lab-freezer-warm",
+      "AlarmDescription": "Freezer 3 is above -60C",
+      "NewStateValue": "ALARM",
+      "NewStateReason": "Threshold Crossed: 3 out of the last 3 datapoints [-48.0 (22/12/26 02:58:00), -48.0 (22/12/26 02:57:00)] were greater than the threshold (-60.0) (minimum 3 datapoints for OK -> ALARM transition).",
+      "Trigger": {
+        "Namespace": "Custom/Lab",
+        "MetricName": "FreezerTemperature",
+        "Dimensions": [],
+        "Statistic": "MAXIMUM"
+      }
+    }
+  }
+]

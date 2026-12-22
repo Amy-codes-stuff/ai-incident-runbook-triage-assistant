@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class HealthResponse(BaseModel):
@@ -28,7 +28,7 @@ class Citation(BaseModel):
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=3, max_length=4000)
     top_k: int | None = Field(default=None, ge=1, le=20)
-    retrieval_mode: str = Field(default="vector", pattern="^(vector|hybrid)$")
+    retrieval_mode: str = Field(default="hybrid", pattern="^(vector|hybrid)$")
 
 
 class AskResponse(BaseModel):
@@ -48,7 +48,7 @@ class AskResponse(BaseModel):
 class TriageRequest(BaseModel):
     logs: str = Field(..., min_length=1, max_length=200_000)
     top_k: int | None = Field(default=None, ge=1, le=10)
-    retrieval_mode: str = Field(default="vector", pattern="^(vector|hybrid)$")
+    retrieval_mode: str = Field(default="hybrid", pattern="^(vector|hybrid)$")
 
 
 class LogClusterResult(BaseModel):
@@ -67,6 +67,9 @@ class TriageResponse(BaseModel):
     total_lines: int
     unique_clusters: int
     clusters: list[LogClusterResult] = Field(default_factory=list)
+    # Clusters beyond MAX_TRIAGE_CLUSTERS are counted here but not looked up
+    skipped_clusters: int = 0
+    skipped_lines: int = 0
 
 
 # ---------- Phase 2: CloudWatch Alert Intake & Human-in-the-Loop Approvals ----------
@@ -81,6 +84,8 @@ class CloudWatchTrigger(BaseModel):
 
 class CloudWatchAlarmPayload(BaseModel):
     AlarmName: str = Field(..., min_length=1, max_length=256)
+    # SNS MessageId; repeats (e.g. Lambda retries) are not processed twice
+    message_id: str | None = Field(default=None, min_length=1, max_length=128)
     AlarmDescription: str = ""
     NewStateValue: str = Field(default="ALARM", pattern="^(ALARM|OK|INSUFFICIENT_DATA)$")
     NewStateReason: str = ""
@@ -92,6 +97,12 @@ class CloudWatchAlarmPayload(BaseModel):
     severity: str = Field(default="P2", pattern="^(P1|P2|P3|P4)$")
     retrieval_mode: str = Field(default="hybrid", pattern="^(vector|hybrid)$")
     top_k: int | None = Field(default=3, ge=1, le=10)
+
+    @field_validator("AlarmDescription", "NewStateReason", "Region", mode="before")
+    @classmethod
+    def _null_to_empty(cls, value: object) -> object:
+        """CloudWatch sends null for fields the alarm owner left blank."""
+        return "" if value is None else value
 
 
 class CloudWatchAlertResponse(BaseModel):
@@ -110,6 +121,9 @@ class CloudWatchAlertResponse(BaseModel):
     verified_citation_tags: list[str] = Field(default_factory=list)
     invalid_citation_tags: list[str] = Field(default_factory=list)
     tools_called: list[str] = Field(default_factory=list)
+    # Telemetry that could not be fetched, so a partial diagnosis is visible as such
+    warnings: list[str] = Field(default_factory=list)
+    duplicate: bool = False
 
 
 class ApprovalRecord(BaseModel):

@@ -1,16 +1,19 @@
-"""FastAPI service exposing GET /health and POST /ask (POST /triage added in Phase 5)."""
+"""FastAPI service: runbook Q&A, log triage, CloudWatch alert intake, and approvals."""
 
 from __future__ import annotations
 
 import hmac
 import logging
+import threading
+from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.alarm_query import build_alarm_query, uncovered_namespace
 from app.config import PROJECT_ROOT, Settings, get_settings
 from app.generate import ABSTENTION_TEXT, generate_grounded_answer
 from app.retrieval import RetrievedChunk, VectorRetriever
@@ -94,10 +97,11 @@ def answer_query(
     question: str,
     *,
     top_k: int | None = None,
-    retrieval_mode: str = "vector",
+    retrieval_mode: str = "hybrid",
     retriever: VectorRetriever | None = None,
     settings: Settings | None = None,
     llm_fn=None,
+    telemetry: str = "",
 ) -> AskResponse:
     """Shared RAG pipeline for POST /ask (and reused per cluster in Phase 5 /triage)."""
     cfg = settings or get_settings()
@@ -141,6 +145,7 @@ def answer_query(
         chunks,
         settings=cfg,
         llm_fn=llm_fn,
+        telemetry=telemetry,
     )
     abstained_by_llm = result.answer.lower().startswith("i don't know")
 
@@ -193,29 +198,32 @@ def ask(payload: AskRequest) -> AskResponse:
         )
     except Exception as exc:
         logger.exception("Error handling /ask request")
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="Internal error. See the server logs.") from exc
 
 
 def triage_logs(
     raw_logs: str,
     *,
     top_k: int | None = None,
-    retrieval_mode: str = "vector",
+    retrieval_mode: str = "hybrid",
     retriever: VectorRetriever | None = None,
     settings: Settings | None = None,
     llm_fn=None,
 ) -> TriageResponse:
     """Cluster repeated log lines first, then run ONE RAG lookup per unique cluster."""
+    cfg = settings or get_settings()
     total_lines, clusters = cluster_logs(raw_logs)
     cluster_results: list[LogClusterResult] = []
 
-    for cluster in clusters:
+    # Clusters are sorted by frequency, so the cap keeps the noisiest errors.
+    skipped = clusters[cfg.max_triage_clusters :]
+    for cluster in clusters[: cfg.max_triage_clusters]:
         rag = answer_query(
             cluster.sample_line,
             top_k=top_k,
             retrieval_mode=retrieval_mode,
             retriever=retriever,
-            settings=settings,
+            settings=cfg,
             llm_fn=llm_fn,
         )
         cluster_results.append(
@@ -234,8 +242,10 @@ def triage_logs(
 
     return TriageResponse(
         total_lines=total_lines,
-        unique_clusters=len(cluster_results),
+        unique_clusters=len(clusters),
         clusters=cluster_results,
+        skipped_clusters=len(skipped),
+        skipped_lines=sum(c.count for c in skipped),
     )
 
 
@@ -249,10 +259,41 @@ def triage(payload: TriageRequest) -> TriageResponse:
         )
     except Exception as exc:
         logger.exception("Error handling /triage request")
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="Internal error. See the server logs.") from exc
 
 
 # ---------- Phase 2: Event-Driven CloudWatch Alert Triage & Human Approvals ----------
+
+_CLOUDWATCH_STATS = {
+    s.lower(): s for s in ("Average", "Sum", "Maximum", "Minimum", "SampleCount")
+}
+MAX_TELEMETRY_CLUSTERS = 3
+
+
+def _normalize_stat(raw: str | None) -> str:
+    """Map SNS alarm statistics (e.g. "AVERAGE") to the GetMetricData spelling."""
+    if not raw:
+        return "Average"
+    return _CLOUDWATCH_STATS.get(raw.replace("_", "").lower(), raw)
+
+
+def _format_telemetry(
+    reason: str, metrics: dict | None, clusters: list[tuple[int, str]]
+) -> str:
+    """Summarize the alarm reason, fetched metrics, and the most frequent log clusters for the LLM."""
+    lines: list[str] = []
+    if reason.strip():
+        lines.append(f"Alarm state reason: {reason.strip()[:1000]}")
+    if metrics and metrics.get("count"):
+        lines.append(
+            f"Metric {metrics['namespace']}/{metrics['metric_name']} ({metrics['stat']}): "
+            f"latest={metrics['latest']}, max={metrics['max']}, avg={metrics['avg']}, "
+            f"datapoints={metrics['count']}"
+        )
+    for count, sample in clusters[:MAX_TELEMETRY_CLUSTERS]:
+        lines.append(f"Log cluster ({count}x): {sample[:500]}")
+    return "\n".join(lines)
+
 
 def process_cloudwatch_alert(
     payload: CloudWatchAlarmPayload,
@@ -269,6 +310,7 @@ def process_cloudwatch_alert(
     cfg = settings or get_settings()
     store = approval_store or get_approval_store()
     tools_called: list[str] = []
+    warnings: list[str] = []
 
     if payload.NewStateValue != "ALARM":
         return CloudWatchAlertResponse(
@@ -296,7 +338,7 @@ def process_cloudwatch_alert(
                     "metric_name": payload.Trigger.MetricName,
                     "dimensions": dims,
                     "minutes": 30,
-                    "stat": payload.Trigger.Statistic or "Average",
+                    "stat": _normalize_stat(payload.Trigger.Statistic),
                 },
                 caller="cloudwatch-alert",
                 audit_path=audit_path,
@@ -306,15 +348,15 @@ def process_cloudwatch_alert(
             tools_called.append("get_cloudwatch_metrics")
         except Exception as exc:
             logger.warning("CloudWatch metric fetch skipped for %s: %s", payload.AlarmName, exc)
+            warnings.append(f"Metrics unavailable ({type(exc).__name__}).")
 
     total_lines = 0
     unique_clusters = 0
-    top_log_sample = ""
+    log_samples: list[tuple[int, str]] = []
     if payload.sample_logs:
         total_lines, clusters = cluster_logs(payload.sample_logs)
         unique_clusters = len(clusters)
-        if clusters:
-            top_log_sample = clusters[0].sample_line
+        log_samples = [(c.count, c.sample_line) for c in clusters]
     elif payload.log_group_name:
         try:
             log_result = dispatch_tool(
@@ -333,25 +375,37 @@ def process_cloudwatch_alert(
             tools_called.append("filter_cloudwatch_logs")
             total_lines = int(log_result["total_lines"])
             unique_clusters = int(log_result["unique_clusters"])
-            if log_result["clusters"]:
-                raw_sample = str(log_result["clusters"][0]["sample_line"])
-                top_log_sample = (
-                    raw_sample.replace("<untrusted_log_line>", "")
+            log_samples = [
+                (
+                    int(c["count"]),
+                    str(c["sample_line"])
+                    .replace("<untrusted_log_line>", "")
                     .replace("</untrusted_log_line>", "")
-                    .strip()
+                    .strip(),
                 )
+                for c in log_result["clusters"]
+            ]
         except Exception as exc:
             logger.warning("CloudWatch log fetch skipped for %s: %s", payload.AlarmName, exc)
+            warnings.append(f"Logs unavailable ({type(exc).__name__}).")
 
-    query_parts = [
-        payload.AlarmName,
-        payload.AlarmDescription,
-        payload.NewStateReason,
-        top_log_sample,
-    ]
-    rag_query = " | ".join(part.strip() for part in query_parts if part and part.strip())
-    if len(rag_query) < 3:
-        rag_query = f"CloudWatch alarm {payload.AlarmName}"
+    uncovered = uncovered_namespace(payload, retriever or get_retriever())
+    if uncovered:
+        return CloudWatchAlertResponse(
+            alarm_name=payload.AlarmName,
+            state=payload.NewStateValue,
+            severity=payload.severity,
+            diagnosis=f"No indexed runbook covers {uncovered} alarms, so no diagnosis was attempted.",
+            abstained=True,
+            metrics_summary=metrics_summary,
+            total_log_lines=total_lines,
+            unique_log_clusters=unique_clusters,
+            tools_called=tools_called,
+            warnings=warnings,
+        )
+
+    rag_query = build_alarm_query(payload, log_samples[0][1] if log_samples else "")
+    telemetry = _format_telemetry(payload.NewStateReason, metrics_summary, log_samples)
 
     rag_result = dispatch_tool(
         "search_runbooks",
@@ -370,6 +424,7 @@ def process_cloudwatch_alert(
             retriever=retriever,
             settings=cfg,
             llm_fn=llm_fn,
+            telemetry=telemetry,
         ),
     )
     tools_called.append("search_runbooks")
@@ -384,6 +439,7 @@ def process_cloudwatch_alert(
                 "reason": str(rag_result["answer"])[:1900],
                 "severity": payload.severity,
                 "citations": list(rag_result["verified_citation_tags"]),
+                "message_id": payload.message_id,
             },
             caller="cloudwatch-alert",
             audit_path=audit_path,
@@ -408,33 +464,135 @@ def process_cloudwatch_alert(
         verified_citation_tags=list(rag_result["verified_citation_tags"]),
         invalid_citation_tags=list(rag_result["invalid_citation_tags"]),
         tools_called=tools_called,
+        warnings=warnings,
     )
 
 
-@app.post("/alerts/cloudwatch", response_model=CloudWatchAlertResponse)
-def cloudwatch_alert(
-    payload: CloudWatchAlarmPayload,
-    x_alert_token: str | None = Header(default=None),
-) -> CloudWatchAlertResponse:
+class AlertInProgressError(RuntimeError):
+    """The same SNS message is still being processed by another request."""
+
+
+class AlertDeduplicator:
+    """Runs each SNS message once, even when the forwarder times out and retries.
+
+    Finished responses are replayed from memory; after a restart, the persisted
+    approval queue still identifies alarms that already produced an approval.
+    """
+
+    def __init__(self, max_entries: int = 500) -> None:
+        self._max_entries = max_entries
+        self._lock = threading.Lock()
+        self._in_progress: set[str] = set()
+        self._done: OrderedDict[str, CloudWatchAlertResponse] = OrderedDict()
+
+    def run(self, payload: CloudWatchAlarmPayload, store: ApprovalStore, process):
+        message_id = payload.message_id
+        if not message_id:
+            return process()
+
+        with self._lock:
+            if message_id in self._done:
+                return self._done[message_id].model_copy(update={"duplicate": True})
+            if message_id in self._in_progress:
+                raise AlertInProgressError(message_id)
+            existing = store.find_by_message_id(message_id)
+            if existing is not None:
+                return CloudWatchAlertResponse(
+                    alarm_name=existing["alarm_name"],
+                    state=payload.NewStateValue,
+                    severity=existing["severity"],
+                    diagnosis=existing["reason"],
+                    abstained=False,
+                    approval_id=existing["approval_id"],
+                    verified_citation_tags=existing["citations"],
+                    duplicate=True,
+                )
+            self._in_progress.add(message_id)
+
+        try:
+            response = process()
+            with self._lock:
+                self._done[message_id] = response
+                while len(self._done) > self._max_entries:
+                    self._done.popitem(last=False)
+            return response
+        finally:
+            # A failed attempt is not recorded as done, so a retry can succeed.
+            with self._lock:
+                self._in_progress.discard(message_id)
+
+
+_alert_deduplicator = AlertDeduplicator()
+
+
+def _require_token(provided: str | None, expected: str, *, header: str, env_var: str) -> None:
+    """Check a shared secret, refusing requests when none is configured."""
     cfg = get_settings()
-    if cfg.alert_webhook_token:
-        provided = (x_alert_token or "").strip()
-        if not hmac.compare_digest(provided, cfg.alert_webhook_token):
-            raise HTTPException(status_code=401, detail="Invalid or missing X-Alert-Token header.")
+    if not expected:
+        if cfg.allow_unauthenticated:
+            return
+        raise HTTPException(
+            status_code=503,
+            detail=f"{env_var} is not configured (set ALLOW_UNAUTHENTICATED=true for local use only).",
+        )
+    if not hmac.compare_digest((provided or "").strip().encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail=f"Invalid or missing {header} header.")
+
+
+def require_alert_token(x_alert_token: str | None = Header(default=None)) -> None:
+    _require_token(
+        x_alert_token,
+        get_settings().alert_webhook_token,
+        header="X-Alert-Token",
+        env_var="ALERT_WEBHOOK_TOKEN",
+    )
+
+
+def require_approval_token(x_approval_token: str | None = Header(default=None)) -> None:
+    _require_token(
+        x_approval_token,
+        get_settings().approval_token,
+        header="X-Approval-Token",
+        env_var="APPROVAL_TOKEN",
+    )
+
+
+@app.post(
+    "/alerts/cloudwatch",
+    response_model=CloudWatchAlertResponse,
+    dependencies=[Depends(require_alert_token)],
+)
+def cloudwatch_alert(payload: CloudWatchAlarmPayload) -> CloudWatchAlertResponse:
+    store = get_approval_store()
     try:
-        return process_cloudwatch_alert(payload, settings=cfg)
+        return _alert_deduplicator.run(
+            payload,
+            store,
+            lambda: process_cloudwatch_alert(payload, approval_store=store),
+        )
+    except AlertInProgressError as exc:
+        # 503 makes the forwarder retry later and pick up the finished result.
+        raise HTTPException(status_code=503, detail="Alert is already being processed.") from exc
     except Exception as exc:
         logger.exception("Error handling /alerts/cloudwatch request")
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        raise HTTPException(status_code=500, detail="Internal error. See the server logs.") from exc
 
 
-@app.get("/approvals", response_model=list[ApprovalRecord])
+@app.get(
+    "/approvals",
+    response_model=list[ApprovalRecord],
+    dependencies=[Depends(require_approval_token)],
+)
 def list_approvals(status: str | None = None) -> list[ApprovalRecord]:
     store = get_approval_store()
     return [ApprovalRecord(**item) for item in store.list_all(status=status)]
 
 
-@app.post("/approvals/{approval_id}/decide", response_model=ApprovalRecord)
+@app.post(
+    "/approvals/{approval_id}/decide",
+    response_model=ApprovalRecord,
+    dependencies=[Depends(require_approval_token)],
+)
 def decide_approval(approval_id: str, body: ApprovalDecisionRequest) -> ApprovalRecord:
     store = get_approval_store()
     try:

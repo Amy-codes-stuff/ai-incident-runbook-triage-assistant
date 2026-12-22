@@ -5,35 +5,29 @@ abstention on uncovered faults—zero fabricated numbers, no LLM calls needed.
 
 Run:
     python -m eval.run_fault_eval
+    python -m eval.run_fault_eval --scenarios eval/fault_scenarios_dev.json \\
+        --report eval/results/phase2_fault_eval_dev.md
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
+from app.alarm_query import build_alarm_query, uncovered_namespace
 from app.config import PROJECT_ROOT, get_settings
 from app.retrieval import VectorRetriever
+from app.schemas import CloudWatchAlarmPayload
 from app.triage import cluster_logs
 
 SCENARIOS_PATH = PROJECT_ROOT / "eval" / "fault_scenarios.json"
 REPORT_PATH = PROJECT_ROOT / "eval" / "results" / "phase2_fault_eval.md"
 
 
-def _build_query(alarm: dict) -> str:
-    sample = ""
-    raw_logs = alarm.get("sample_logs") or ""
-    if raw_logs:
-        _, clusters = cluster_logs(raw_logs)
-        if clusters:
-            sample = clusters[0].sample_line
-    parts = [
-        alarm.get("AlarmName", ""),
-        alarm.get("AlarmDescription", ""),
-        alarm.get("NewStateReason", ""),
-        sample,
-    ]
-    return " | ".join(p.strip() for p in parts if p and p.strip())
+def _top_log_sample(payload: CloudWatchAlarmPayload) -> str:
+    _, clusters = cluster_logs(payload.sample_logs or "")
+    return clusters[0].sample_line if clusters else ""
 
 
 def run_fault_eval(
@@ -57,14 +51,16 @@ def run_fault_eval(
     false_abstain = 0
 
     for item in scenarios:
-        query = _build_query(item["alarm"])
+        payload = CloudWatchAlarmPayload.model_validate(item["alarm"])
+        query = build_alarm_query(payload, _top_log_sample(payload))
+        uncovered = uncovered_namespace(payload, retriever)
         chunks = (
             retriever.search_hybrid(query, top_k=top_k)
             if mode == "hybrid"
             else retriever.search_vector(query, top_k=top_k)
         )
         max_sim = max((c.cosine_similarity for c in chunks), default=0.0)
-        abstained = (not chunks) or (max_sim < cfg.abstention_threshold)
+        abstained = bool(uncovered) or (not chunks) or (max_sim < cfg.abstention_threshold)
         sources = [c.source for c in chunks]
         top_src = sources[0] if sources else "none"
         expected = item.get("expected_runbook")
@@ -74,7 +70,7 @@ def run_fault_eval(
             passed = abstained
             if passed:
                 abstain_correct += 1
-            rank_str = "ABSTAIN" if abstained else f"MISSED ({top_src})"
+            rank_str = ("ABSTAIN (service)" if uncovered else "ABSTAIN") if abstained else f"MISSED ({top_src})"
         else:
             answerable_total += 1
             if abstained:
@@ -91,6 +87,8 @@ def run_fault_eval(
                 mrr_sum += 1.0 / rank
             passed = (rank is not None and rank <= 3) and not abstained
             rank_str = f"rank={rank}" if rank else f"MISS (got {top_src})"
+            if abstained:
+                rank_str += ", abstained"
 
         status = "PASS" if passed else "FAIL"
         rows.append(
@@ -132,4 +130,8 @@ def run_fault_eval(
 
 
 if __name__ == "__main__":
-    run_fault_eval()
+    parser = argparse.ArgumentParser(description="Evaluate alarm-to-runbook retrieval.")
+    parser.add_argument("--scenarios", type=Path, default=SCENARIOS_PATH)
+    parser.add_argument("--report", type=Path, default=REPORT_PATH)
+    args = parser.parse_args()
+    run_fault_eval(scenarios_path=args.scenarios, report_path=args.report)

@@ -12,3 +12,8 @@ output "readonly_policy_arn" {
   description = "Attach this read-only IAM policy to the FastAPI EC2 instance role."
   value       = aws_iam_policy.triage_readonly_telemetry.arn
 }
+
+output "forwarder_dlq_url" {
+  description = "SQS queue holding alarms the forwarder could not deliver."
+  value       = aws_sqs_queue.forwarder_dlq.url
+}

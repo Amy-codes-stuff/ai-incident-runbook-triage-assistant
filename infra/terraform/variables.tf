@@ -17,7 +17,7 @@ variable "triage_api_url" {
 
 variable "alert_webhook_token" {
   type        = string
-  description = "Shared secret sent in X-Alert-Token header (leave empty only for local testing)."
+  description = "Shared secret sent in X-Alert-Token header (must match ALERT_WEBHOOK_TOKEN on the API, which rejects alarms when unset)."
   sensitive   = true
   default     = ""
 }

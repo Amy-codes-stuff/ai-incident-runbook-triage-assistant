@@ -81,6 +81,7 @@ class VectorRetriever:
         self._collection = None
         self._bm25_payload = None
         self._reranker = None
+        self._indexed_namespaces: frozenset[str] | None = None
 
     @property
     def model(self):
@@ -110,6 +111,17 @@ class VectorRetriever:
             with self.settings.bm25_path.open("rb") as f:
                 self._bm25_payload = pickle.load(f)
         return self._bm25_payload
+
+    @property
+    def indexed_namespaces(self) -> frozenset[str]:
+        """AWS metric namespaces (e.g. "AWS/RDS") mentioned anywhere in the indexed docs."""
+        if self._indexed_namespaces is None:
+            self._indexed_namespaces = frozenset(
+                match
+                for chunk in self.bm25_payload["chunks"]
+                for match in re.findall(r"\bAWS/[A-Za-z0-9]+", chunk["text"])
+            )
+        return self._indexed_namespaces
 
     @property
     def reranker(self):

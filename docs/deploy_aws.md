@@ -11,7 +11,7 @@ A `t3.small` has **2 GB RAM**. Test memory usage locally with a hard cap (`1.5g`
 docker build -t triage-assistant:latest .
 
 # Run locally with mounted indexes + memory cap
-docker run --rm --name triage-test --memory="1.5g" -p 8000:8000 `
+docker run --rm --name triage-test --memory="1.5g" -p 127.0.0.1:8000:8000 `
   -e GEMINI_API_KEY="your-key-here" `
   -e GEMINI_MODEL="gemini-4-hydrogen" `
   -e ENABLE_RERANKER="false" `
@@ -44,13 +44,16 @@ aws ssm put-parameter \
   --region ap-south-1
 ```
 
+Store `/triage-assistant/ALERT_WEBHOOK_TOKEN` and `/triage-assistant/APPROVAL_TOKEN` the same way, using two different random values. Pass the first one to Terraform as `alert_webhook_token`. The API returns 503 on alert and approval endpoints until these are set.
+
 ---
 
 ## 3. IAM Role for the EC2 Instance
 
 Create an IAM role (e.g. `triage-assistant-ec2-role`) with trusted entity **EC2**, attaching:
 1. `CloudWatchAgentServerPolicy` (for CloudWatch Logs & metrics).
-2. An inline least-privilege policy allowing reading **only** your parameter:
+2. The read-only telemetry policy created by Terraform (output `readonly_policy_arn`), so the API can read CloudWatch metrics and logs.
+3. An inline least-privilege policy allowing reading **only** the app's parameters:
 
 ```json
 {
@@ -59,7 +62,7 @@ Create an IAM role (e.g. `triage-assistant-ec2-role`) with trusted entity **EC2*
     {
       "Effect": "Allow",
       "Action": ["ssm:GetParameter"],
-      "Resource": "arn:aws:ssm:ap-south-1:YOUR_ACCOUNT_ID:parameter/triage-assistant/GEMINI_API_KEY"
+      "Resource": "arn:aws:ssm:ap-south-1:YOUR_ACCOUNT_ID:parameter/triage-assistant/*"
     }
   ]
 }
@@ -100,13 +103,14 @@ docker build -t triage-assistant:latest .
 # Create CloudWatch log group once
 aws logs create-log-group --log-group-name /triage-assistant/api --region ap-south-1
 
-# Fetch secret from SSM at runtime (never written to disk or committed)
-export GEMINI_API_KEY=$(aws ssm get-parameter \
-  --name "/triage-assistant/GEMINI_API_KEY" \
-  --with-decryption \
-  --query "Parameter.Value" \
-  --output text \
-  --region ap-south-1)
+# Fetch secrets from SSM at runtime (never written to disk or committed)
+get_secret() {
+  aws ssm get-parameter --name "/triage-assistant/$1" --with-decryption \
+    --query "Parameter.Value" --output text --region ap-south-1
+}
+export GEMINI_API_KEY=$(get_secret GEMINI_API_KEY)
+export ALERT_WEBHOOK_TOKEN=$(get_secret ALERT_WEBHOOK_TOKEN)
+export APPROVAL_TOKEN=$(get_secret APPROVAL_TOKEN)
 
 docker run -d --restart unless-stopped \
   --name triage-assistant \
@@ -115,15 +119,17 @@ docker run -d --restart unless-stopped \
   --log-opt awslogs-region=ap-south-1 \
   --log-opt awslogs-group=/triage-assistant/api \
   --log-opt awslogs-create-group=true \
-  -e GEMINI_API_KEY="$GEMINI_API_KEY" \
+  -e GEMINI_API_KEY \
+  -e ALERT_WEBHOOK_TOKEN \
+  -e APPROVAL_TOKEN \
+  -e AWS_DEFAULT_REGION="ap-south-1" \
   -e GEMINI_MODEL="gemini-4-hydrogen" \
   -e ENABLE_RERANKER="false" \
-  -e ABSTENTION_THRESHOLD="0.65" \
-  -v "$PWD/data/chroma:/app/data/chroma" \
-  -v "$PWD/data/bm25.pkl:/app/data/bm25.pkl" \
+  -e ABSTENTION_THRESHOLD="0.70" \
+  -v "$PWD/data:/app/data" \
   triage-assistant:latest
 
-unset GEMINI_API_KEY
+unset GEMINI_API_KEY ALERT_WEBHOOK_TOKEN APPROVAL_TOKEN
 ```
 
 Verify:

@@ -16,22 +16,26 @@ import urllib.request
 from typing import Any
 
 
-def _extract_alarm_payload(sns_message_raw: str, default_log_group: str = "") -> dict[str, Any]:
+def _extract_alarm_payload(
+    sns_message_raw: str, default_log_group: str = "", message_id: str = ""
+) -> dict[str, Any]:
     message = json.loads(sns_message_raw)
     if not isinstance(message, dict) or "AlarmName" not in message:
         raise ValueError("SNS message does not look like a CloudWatch Alarm payload.")
 
     payload: dict[str, Any] = {
         "AlarmName": str(message["AlarmName"]),
-        "AlarmDescription": str(message.get("AlarmDescription", "")),
+        "AlarmDescription": str(message.get("AlarmDescription") or ""),
         "NewStateValue": str(message.get("NewStateValue", "ALARM")),
-        "NewStateReason": str(message.get("NewStateReason", "")),
-        "Region": str(message.get("Region", "")),
+        "NewStateReason": str(message.get("NewStateReason") or ""),
+        "Region": str(message.get("Region") or ""),
         "Trigger": message.get("Trigger"),
         "severity": "P2",
         "retrieval_mode": "hybrid",
         "top_k": 3,
     }
+    if message_id:
+        payload["message_id"] = message_id
     if default_log_group:
         payload["log_group_name"] = default_log_group
     return payload
@@ -55,7 +59,11 @@ def _post_json(url: str, body: dict[str, Any], token: str = "", timeout: int = 1
 
 
 def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
-    """Forward CloudWatch alarm records from SNS to the FastAPI triage endpoint."""
+    """Forward CloudWatch alarm records from SNS to the FastAPI triage endpoint.
+
+    Raises if any alarm was not accepted, so Lambda retries the event and then
+    moves it to the dead-letter queue. The API ignores repeated message IDs.
+    """
     api_url = os.environ.get("TRIAGE_API_URL", "").strip()
     if not api_url:
         raise RuntimeError("TRIAGE_API_URL environment variable is required.")
@@ -64,11 +72,16 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
     default_log_group = os.environ.get("DEFAULT_LOG_GROUP", "").strip()
     records = event.get("Records") or []
     results: list[dict[str, Any]] = []
+    failures: list[str] = []
 
     for record in records:
         sns = record.get("Sns") or {}
         raw_msg = str(sns.get("Message", ""))
-        payload = _extract_alarm_payload(raw_msg, default_log_group=default_log_group)
+        payload = _extract_alarm_payload(
+            raw_msg,
+            default_log_group=default_log_group,
+            message_id=str(sns.get("MessageId") or ""),
+        )
         status, resp_body = _post_json(api_url, payload, token=token)
         results.append(
             {
@@ -79,4 +92,9 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
             }
         )
 
+        if not 200 <= status < 300:
+            failures.append(f"{payload['AlarmName']}: HTTP {status}")
+
+    if failures:
+        raise RuntimeError(f"Triage API did not accept: {'; '.join(failures)}")
     return {"forwarded": len(results), "results": results}
